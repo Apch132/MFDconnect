@@ -294,3 +294,11 @@ Others are still being designed, implemented or validated.
 **Windows · Native · Hardware-first**
 
 *Built around the idea that the best cockpit interface is the hardware already under your fingers.*
+
+---
+
+## Support the project
+
+If you enjoy my work, feel free to buy me a beer! Your support is appreciated, but never expected.
+
+[![Buy me a beer](https://img.shields.io/badge/Buy%20me%20a%20beer-Support-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/apch132)
