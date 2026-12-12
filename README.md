@@ -37,6 +37,8 @@ No touchscreen. No mouse required in flight.
 
 Significant progress has been made recently, bringing the project much closer to its intended V1 experience. Development and testing are ongoing.
 
+**[Development updates — 12/12/26](dev_update.md)**
+
 The project is already functional in several areas, but **V1 is not released yet**.
 
 Current development focuses on building and validating the MFD experience on the physical D1 hardware before the project enters its stabilization and release phases.
