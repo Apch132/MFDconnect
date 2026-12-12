@@ -33,7 +33,9 @@ No touchscreen. No mouse required in flight.
 
 ## 🚧 Current status
 
-**MFDConnect is a work in progress.**
+**MFDConnect is a work in progress and remains in active development.**
+
+Significant progress has been made recently, bringing the project much closer to its intended V1 experience. Development and testing are ongoing.
 
 The project is already functional in several areas, but **V1 is not released yet**.
 
