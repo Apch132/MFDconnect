@@ -1,0 +1,78 @@
+<Page x:Class="MFDConnect.UI.Views.Launcher.Pages.HomePage"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <ScrollViewer Style="{StaticResource MfdScrollViewerStyle}">
+  <StackPanel Style="{StaticResource LauncherPageStackStyle}" Spacing="12">
+   <Grid x:Name="Brief" Padding="16,12" ColumnSpacing="12" BorderThickness="1" CornerRadius="4">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Spacing="4">
+     <TextBlock x:Name="Title" Text="MISSION STATUS" CharacterSpacing="155" FontSize="13"/>
+     <TextBlock Style="{StaticResource LauncherPageTitleStyle}" Text="{x:Bind ViewModel.ReadinessLabel, Mode=OneWay}" TextWrapping="Wrap"/>
+     <TextBlock Text="{x:Bind ViewModel.BlockReasonLabel, Mode=OneWay}" TextWrapping="Wrap"/>
+     <Border Height="1" Background="#405751" Margin="0,10,0,4"/>
+     <TextBlock Text="{x:Bind ViewModel.EquipmentSummary, Mode=OneWay}" TextWrapping="Wrap" FontSize="13"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+     <TextBlock Text="CONFIG" FontSize="10" CharacterSpacing="150" HorizontalAlignment="Right"/>
+     <TextBlock Foreground="#E8BE79" Text="{x:Bind ViewModel.WarningsLabel, Mode=OneWay}"/>
+    </StackPanel>
+    <Image Grid.Column="2" x:Name="Device" Width="177" Height="171" Stretch="Uniform"/>
+   </Grid>
+   <TextBlock x:Name="FlowLabel" CharacterSpacing="140" FontSize="12"/>
+   <Grid x:Name="Sheet" RowSpacing="8" ColumnSpacing="12">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.ColumnSpan="4" x:Name="Bus" Height="2" Background="#6BB88C"/>
+    <Border x:Name="HardwareBox">
+     <StackPanel Spacing="7">
+      <TextBlock Text="01    HARDWARE" CharacterSpacing="95" FontSize="12"/>
+      <TextBlock Text="{x:Bind ViewModel.HardwareAssociationLabel, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <ProgressBar x:Name="HardwareLevel" Minimum="0" Maximum="1" Height="5"/>
+      <TextBlock x:Name="Detected" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="ScreenBox">
+     <StackPanel Spacing="7">
+      <TextBlock Text="02    DISPLAYS" CharacterSpacing="95" FontSize="12"/>
+      <TextBlock Text="{x:Bind ViewModel.DisplayAssociationLabel, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <ProgressBar x:Name="DisplayLevel" Minimum="0" Maximum="1" Height="5"/>
+      <TextBlock x:Name="Available" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="LinkBox">
+     <StackPanel Spacing="7">
+      <TextBlock Text="03    MSFS" CharacterSpacing="95" FontSize="12"/>
+      <TextBlock Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Bridge" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="SessionBox">
+     <StackPanel Spacing="7">
+      <TextBlock Text="04    SESSION" CharacterSpacing="95" FontSize="12"/>
+      <TextBlock Text="{x:Bind ViewModel.SessionStatus, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+       <TextBlock Text="Windows"/>
+       <TextBlock Text="{x:Bind ViewModel.RuntimeInstanceCount, Mode=OneWay}" FontWeight="SemiBold"/>
+      </StackPanel>
+     </StackPanel>
+    </Border>
+   </Grid>
+   <Grid x:Name="Totals" ColumnSpacing="16" Background="#0B1B14" Padding="12,9">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="#335741" Padding="0,0,14,0">
+     <TextBlock Text="STATIONS" CharacterSpacing="120" FontSize="12" VerticalAlignment="Center"/>
+     <TextBlock Text="{x:Bind ViewModel.InstanceCount, Mode=OneWay}" FontSize="24" HorizontalAlignment="Right"/>
+    </Grid>
+    <Grid Grid.Column="1" BorderThickness="0,0,1,0" BorderBrush="#335741" Padding="0,0,14,0">
+     <TextBlock Text="ENABLED" CharacterSpacing="120" FontSize="12" VerticalAlignment="Center"/>
+     <TextBlock Text="{x:Bind ViewModel.ActiveInstanceCount, Mode=OneWay}" FontSize="24" HorizontalAlignment="Right"/>
+    </Grid>
+    <Grid Grid.Column="2" BorderThickness="0,0,1,0" BorderBrush="#335741" Padding="0,0,14,0">
+     <TextBlock Text="WINDOWS" CharacterSpacing="120" FontSize="12" VerticalAlignment="Center"/>
+     <TextBlock Text="{x:Bind ViewModel.RuntimeInstanceCount, Mode=OneWay}" FontSize="24" HorizontalAlignment="Right"/>
+    </Grid>
+   </Grid>
+   <StackPanel x:Name="Manifest" Padding="10,8" Spacing="4"/>
+  </StackPanel>
+ </ScrollViewer>
+</Page>

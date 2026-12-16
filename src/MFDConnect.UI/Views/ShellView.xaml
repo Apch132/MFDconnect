@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Views.ShellView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MFDConnect.UI.ViewModels"
+    d:DataContext="{d:DesignInstance Type=vm:ShellViewModel, IsDesignTimeCreatable=True}"
+    AutomationProperties.Name="MFDConnect development shell"
+    mc:Ignorable="d">
+
+    <Grid
+        Background="{StaticResource MfdBackgroundBrush}"
+        Padding="{StaticResource MfdShellPadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border
+            x:Name="ShellHeader"
+            Padding="{StaticResource MfdPanelPadding}"
+            Background="{StaticResource MfdSurfaceBrush}"
+            BorderBrush="{StaticResource MfdBorderBrush}"
+            BorderThickness="1"
+            AutomationProperties.Name="Shell header">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="{StaticResource MfdHeaderFontSize}"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource MfdPhosphorBrush}"
+                        Text="{x:Bind ViewModel.ProductName, Mode=OneWay}"
+                        AutomationProperties.Name="Product name" />
+                    <Border
+                        Background="{StaticResource MfdSurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource MfdDevBadgeBrush}"
+                        BorderThickness="1"
+                        Padding="8,2"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Development mode badge">
+                        <TextBlock
+                            FontSize="{StaticResource MfdCaptionFontSize}"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource MfdDevBadgeBrush}"
+                            Text="{x:Bind ViewModel.ModeLabel, Mode=OneWay}" />
+                    </Border>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource MfdBodyFontSize}"
+                        Foreground="{StaticResource MfdInkMutedBrush}"
+                        Text="{x:Bind ViewModel.HeaderSubtitle, Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="16"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        FontFamily="Consolas"
+                        FontSize="{StaticResource MfdMonoFontSize}"
+                        Foreground="{StaticResource MfdInkMutedBrush}"
+                        Text="{x:Bind ViewModel.ThemeLabel, Mode=OneWay}" />
+                    <TextBlock
+                        FontFamily="Consolas"
+                        FontSize="{StaticResource MfdMonoFontSize}"
+                        Foreground="{StaticResource MfdPhosphorDimBrush}"
+                        Text="{x:Bind ViewModel.ProductVersion, Mode=OneWay}"
+                        AutomationProperties.Name="Product version" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Body: status panel + D1 guide -->
+        <Grid Grid.Row="1" Margin="0,12,0,0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Development status panel -->
+            <Border
+                x:Name="ShellStatusPanel"
+                Padding="14,12"
+                Background="{StaticResource MfdSurfaceBrush}"
+                BorderBrush="{StaticResource MfdBorderBrush}"
+                BorderThickness="1"
+                AutomationProperties.Name="Shell status panel">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14">
+                        <TextBlock
+                            FontFamily="Consolas"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource MfdPhosphorBrush}"
+                            Text="ÉTAT DÉVELOPPEMENT" />
+
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="PAGE" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdInkBrush}" Text="{x:Bind ViewModel.ActivePageLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="SIMCONNECT" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdCautionBrush}" Text="{x:Bind ViewModel.SimConnectStatus, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="HARDWARE" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdCautionBrush}" Text="{x:Bind ViewModel.HardwareStatus, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="PROFIL" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdInkBrush}" Text="{x:Bind ViewModel.ProfileStatus, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="D1 PHYSIQUE" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdPhosphorDimBrush}" Text="{x:Bind ViewModel.PhysicalGeometryLabel, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="ZONE MASQUÉE" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="{x:Bind ViewModel.HiddenGeometryLabel, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="VIEWPORT" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdPhosphorDimBrush}" Text="{x:Bind ViewModel.VisibleGeometryLabel, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="{StaticResource MfdCaptionFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="SAFE GUIDE" />
+                            <TextBlock FontFamily="Consolas" FontSize="{StaticResource MfdMonoFontSize}" Foreground="{StaticResource MfdInkMutedBrush}" Text="{x:Bind ViewModel.SafeGeometryLabel, Mode=OneWay}" />
+                        </StackPanel>
+
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            FontSize="{StaticResource MfdCaptionFontSize}"
+                            Foreground="{StaticResource MfdInkMutedBrush}"
+                            Text="{x:Bind ViewModel.DataProvenanceLabel, Mode=OneWay}"
+                            TextWrapping="WrapWholeWords" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- D1 development preview -->
+            <Grid
+                x:Name="D1PreviewHost"
+                Grid.Column="1"
+                MinHeight="200"
+                AutomationProperties.Name="D1 development preview">
+                <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border
+                        Width="768"
+                        Height="1024"
+                        Background="{StaticResource MfdSurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource MfdPhosphorDimBrush}"
+                        BorderThickness="2"
+                        AutomationProperties.Name="D1 physical display guide">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="256" />
+                                <RowDefinition Height="768" />
+                            </Grid.RowDefinitions>
+
+                            <Border
+                                Background="{StaticResource MfdHiddenAreaBrush}"
+                                BorderBrush="{StaticResource MfdBorderBrush}"
+                                BorderThickness="0,0,0,1"
+                                AutomationProperties.Name="D1 hidden area">
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="6">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontFamily="Consolas"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource MfdInkMutedBrush}"
+                                        Text="ZONE MASQUÉE" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontFamily="Consolas"
+                                        FontSize="{StaticResource MfdCaptionFontSize}"
+                                        Foreground="{StaticResource MfdInkMutedBrush}"
+                                        Text="{x:Bind ViewModel.HiddenGeometryLabel, Mode=OneWay}" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontSize="{StaticResource MfdCaptionFontSize}"
+                                        Foreground="{StaticResource MfdCautionBrush}"
+                                        Text="Hors dalle visible MFD — guide développement" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                Grid.Row="1"
+                                Background="{StaticResource MfdViewportBrush}"
+                                AutomationProperties.Name="D1 visible viewport">
+                                <Grid>
+                                    <Border
+                                        Width="752"
+                                        Height="768"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        BorderThickness="1"
+                                        AutomationProperties.Name="Safe viewport guide">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="{StaticResource MfdPhosphorColor}" Opacity="0.35" />
+                                        </Border.BorderBrush>
+                                    </Border>
+
+                                    <Grid Margin="24">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Spacing="4">
+                                            <TextBlock
+                                                FontFamily="Consolas"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource MfdPhosphorBrush}"
+                                                Text="VIEWPORT MFD" />
+                                            <TextBlock
+                                                FontFamily="Consolas"
+                                                FontSize="{StaticResource MfdCaptionFontSize}"
+                                                Foreground="{StaticResource MfdPhosphorDimBrush}"
+                                                Text="{x:Bind ViewModel.VisibleGeometryLabel, Mode=OneWay}" />
+                                        </StackPanel>
+
+                                        <Grid
+                                            Grid.Row="1"
+                                            Margin="0,20,0,0"
+                                            RowSpacing="12"
+                                            ColumnSpacing="12"
+                                            AutomationProperties.Name="Future module placeholders">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="HOME" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="HUD" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="MAP" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="0" Grid.Column="3" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="ENGINE" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="SYSTEMS" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="RADIO" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="HARDWARE" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Row="1" Grid.Column="3" Style="{StaticResource ModulePlaceholderBorderStyle}">
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderTitleStyle}" Text="SETTINGS" />
+                                                    <TextBlock Style="{StaticResource ModulePlaceholderHintStyle}" Text="NOT IMPLEMENTED" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Viewbox>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

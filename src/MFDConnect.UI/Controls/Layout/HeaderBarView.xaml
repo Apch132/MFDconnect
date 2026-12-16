@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Layout.HeaderBarView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border Style="{StaticResource MfdHeaderBarStyle}">
+        <Grid ColumnSpacing="{StaticResource MfdSpace3}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Spacing="{StaticResource MfdSpace1}" VerticalAlignment="Center">
+                <TextBlock
+                    Style="{StaticResource MfdPageTitleStyle}"
+                    Text="{x:Bind Title, Mode=OneWay}" />
+                <TextBlock
+                    FontSize="{StaticResource MfdCaptionFontSize}"
+                    Foreground="{StaticResource MfdInkMutedBrush}"
+                    Text="{x:Bind Subtitle, Mode=OneWay}" />
+            </StackPanel>
+
+            <ContentPresenter
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Content="{x:Bind TrailingContent, Mode=OneWay}" />
+        </Grid>
+    </Border>
+</UserControl>

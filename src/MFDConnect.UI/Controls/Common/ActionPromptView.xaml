@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Common.ActionPromptView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="RootBorder" Style="{StaticResource MfdActionPromptStyle}">
+        <Grid RowSpacing="{StaticResource MfdSpace2}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                x:Name="PromptTextBlock"
+                Style="{StaticResource MfdValueDisplayStyle}"
+                TextWrapping="Wrap"
+                HorizontalAlignment="Center"
+                TextAlignment="Center" />
+
+            <Grid
+                Grid.Row="1"
+                ColumnSpacing="{StaticResource MfdSpace4}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    x:Name="SecondaryLabelText"
+                    Style="{StaticResource MfdStatusLabelStyle}"
+                    HorizontalAlignment="Center" />
+
+                <TextBlock
+                    x:Name="PrimaryLabelText"
+                    Grid.Column="1"
+                    Style="{StaticResource MfdStatusLabelStyle}"
+                    HorizontalAlignment="Center" />
+            </Grid>
+
+            <TextBlock
+                x:Name="OutcomeText"
+                Grid.Row="2"
+                Style="{StaticResource MfdStatusCaptionStyle}"
+                HorizontalAlignment="Center" />
+        </Grid>
+    </Border>
+</UserControl>

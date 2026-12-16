@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Mfd.Pages.MapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Mfd"
+    d:DataContext="{d:DesignInstance Type=vm:MapPageViewModel}"
+    Background="Black"
+    NavigationCacheMode="Disabled"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded"
+    mc:Ignorable="d">
+
+    <!--
+      016.6 — final fullscreen MAP.
+      Edge-to-edge WebView2 / MapLibre; no header, panel, card or desktop chrome.
+      Honest black background before loading / offline / on error.
+    -->
+    <Grid Background="Black">
+        <Border Background="Black">
+            <WebView2 x:Name="MapWebView" DefaultBackgroundColor="Black" />
+        </Border>
+        <TextBlock
+            x:Name="HostStatusLabel"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            FontSize="{StaticResource MfdCaptionFontSize}"
+            Foreground="{StaticResource MfdInkMutedBrush}"
+            IsHitTestVisible="False"
+            Opacity="0.85"
+            Text="{x:Bind ViewModel.HostStatusText, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.ShowHostStatus, Mode=OneWay}" />
+        <TextBlock Text="{x:Bind ViewModel.PositionLabel, Mode=OneWay}" FontFamily="Consolas"
+                   Foreground="#FF5DFF91" FontSize="17" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                   Margin="90,0,90,78" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+        <!-- ShowHostStatus is Visibility (not bool) for x:Bind without converters. -->
+    </Grid>
+</Page>

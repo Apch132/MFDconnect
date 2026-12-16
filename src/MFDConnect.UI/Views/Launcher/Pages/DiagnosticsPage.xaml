@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Launcher.Pages.DiagnosticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:config="using:MFDConnect.Shared.Models.Configuration"
+    xmlns:models="using:MFDConnect.Shared.Models"
+    xmlns:session="using:MFDConnect.Shared.Models.Session"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Launcher"
+    d:DataContext="{d:DesignInstance Type=vm:DiagnosticsPageViewModel}"
+    Background="Transparent"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <!-- 015.8 — Overview · Advanced details · Internal services -->
+    <ScrollViewer Style="{StaticResource MfdScrollViewerStyle}">
+        <StackPanel Style="{StaticResource LauncherPageStackStyle}">
+            <StackPanel Style="{StaticResource LauncherHeaderStackStyle}">
+                <TextBlock Text="SYSTEM HEALTH" FontSize="12" CharacterSpacing="140" Foreground="#56E7C3" />
+                <TextBlock Style="{StaticResource LauncherPageTitleStyle}" Text="{x:Bind ViewModel.PageTitle}" />
+                <TextBlock Style="{StaticResource LauncherPageSubtitleStyle}" Text="{x:Bind ViewModel.PageSubtitle}" />
+            </StackPanel>
+
+            <Grid ColumnSpacing="12" RowSpacing="10">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <!-- Overview -->
+                <Border x:Name="Overview" Style="{StaticResource LauncherHeroSectionStyle}">
+                    <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                        <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="Overview" />
+                        <Grid ColumnSpacing="{StaticResource MfdSpace3}" RowSpacing="{StaticResource MfdSpace2}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="PREPARATION" />
+                                <TextBlock Style="{StaticResource LauncherReadyValueStyle}" Text="{x:Bind ViewModel.LaunchReadinessLabel, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="SESSION" />
+                                <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.SessionStateLabel, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="SIMULATOR" />
+                                <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="MFDS" />
+                                <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.InstanceCount, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="ERRORS" />
+                                <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.ErrorCount, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                                <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="WARNINGS" />
+                                <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.WarningCount, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.ValidationIssues, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="config:ConfigurationValidationIssue">
+                                    <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                        <StackPanel Style="{StaticResource LauncherFieldStackStyle}">
+                                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind Message}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource LauncherMonoMetaStyle}">
+                                                <Run Text="{x:Bind Severity}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{x:Bind Code}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Expander VerticalAlignment="Top" x:Name="Messages" Header="Launcher and device messages" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="DeviceIssues" TextWrapping="Wrap" FontFamily="Cascadia Mono"/>
+                        <ItemsControl x:Name="LauncherEvents">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0,6" FontFamily="Cascadia Mono"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Expander>
+            </Grid>
+            <!-- Advanced details -->
+            <Expander x:Name="EventsSection" Header="Events and errors" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="RECENT EVENTS" Margin="0,10,0,0" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Logs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:DiagnosticLogEntry">
+                                <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                    <StackPanel Style="{StaticResource LauncherFieldStackStyle}">
+                                        <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind Message}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource LauncherMonoMetaStyle}">
+                                            <Run Text="{x:Bind Level}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{x:Bind Source}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="Group0" Header="Advanced details" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherHelpTextStyle}" Text="Connections, hardware targets, session and telemetry." />
+
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="CONNECTIONS" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" />
+
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="HARDWARE &amp; DISPLAY" Margin="0,10,0,0" />
+                    <Grid ColumnSpacing="{StaticResource MfdSpace3}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Display targets" />
+                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.DisplayTargetCount, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Hardware targets" />
+                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.HardwareTargetCount, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="SESSION" Margin="0,10,0,0" />
+                    <Grid ColumnSpacing="{StaticResource MfdSpace3}" RowSpacing="{StaticResource MfdSpace2}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Session id" />
+                            <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind ViewModel.SessionIdLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Last change" />
+                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.LastTransitionLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Timestamps" />
+                            <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind ViewModel.SessionTimestampsLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Stop reason" />
+                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.StopReasonLabel, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Style="{StaticResource LauncherFieldStackStyle}">
+                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="Fault" />
+                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind ViewModel.FaultReasonLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.RuntimeInstances, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="session:MfdRuntimeInstanceSnapshot">
+                                <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                    <StackPanel Style="{StaticResource LauncherFieldStackStyle}">
+                                        <TextBlock Style="{StaticResource LauncherValueStyle}" FontWeight="SemiBold" Text="{x:Bind DisplayName}" />
+                                        <TextBlock Style="{StaticResource LauncherMutedTextStyle}">
+                                            <Run Text="{x:Bind LifecycleState}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{x:Bind CreationStatus}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind WindowDiagnosticsSummary}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="TELEMETRY" Margin="0,10,0,0" />
+                    <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind ViewModel.SharedResourcesLabel, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.SessionDiagnostics, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                    <TextBlock Style="{StaticResource LauncherLogLineStyle}" Margin="0" Text="{x:Bind}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+
+                </StackPanel>
+            </Expander>
+
+            <!-- Internal services -->
+            <Expander x:Name="Group1" Header="Internal services" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherHelpTextStyle}" Text="Component status for support." />
+                    <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="SCHEMA" />
+                    <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind ViewModel.SchemaVersion, Mode=OneWay}" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Providers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ComponentStatus">
+                                <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                    <Grid ColumnSpacing="{StaticResource MfdSpace3}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource LauncherMonoBodyStyle}" Text="{x:Bind Name}" />
+                                        <Border Grid.Column="1" Style="{StaticResource LauncherStatusChipMutedStyle}">
+                                            <TextBlock Style="{StaticResource LauncherChromeLabelStyle}" Text="{x:Bind Status}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Services}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ComponentStatus">
+                                <Border Style="{StaticResource LauncherListItemBorderStyle}">
+                                    <Grid ColumnSpacing="{StaticResource MfdSpace3}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource LauncherMonoBodyStyle}" Text="{x:Bind Name}" />
+                                        <Border Grid.Column="1" Style="{StaticResource LauncherStatusChipMutedStyle}">
+                                            <TextBlock Style="{StaticResource LauncherChromeLabelStyle}" Text="{x:Bind Status}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

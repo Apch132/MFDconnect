@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Mfd.Pages.MfdHomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Mfd"
+    d:DataContext="{d:DesignInstance Type=vm:MfdHomePageViewModel}"
+    Background="Black"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <!--
+      016.4 — HOME is navigation root only.
+      Centre empty / black. Page names live on shell OSB chrome (Builder page.home).
+    -->
+    <Grid Background="Black" />
+</Page>

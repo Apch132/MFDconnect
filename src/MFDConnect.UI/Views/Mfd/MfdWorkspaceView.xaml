@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Views.Mfd.MfdWorkspaceView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shell="using:MFDConnect.UI.Views.Mfd.Shell"
+    mc:Ignorable="d"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch">
+
+    <!-- Final MFD shell (016.1): permanent structure only — no developer header/footer. -->
+    <shell:MfdShellFrameView x:Name="ShellFrame">
+        <shell:MfdShellFrameView.PageContent>
+            <Frame
+                x:Name="WorkspaceFrame"
+                Background="Transparent" />
+        </shell:MfdShellFrameView.PageContent>
+    </shell:MfdShellFrameView>
+</UserControl>

@@ -1,0 +1,48 @@
+MFDConnect - third-party Microsoft component terms
+================================================================
+
+MFDConnect's own source code remains under its MIT license. This notice
+applies only to third-party Microsoft components supplied with the
+application, not to MFDConnect's own MIT-licensed code or third-party
+components for which separate open-source rights apply.
+
+Microsoft retains rights in its software. The applicable original terms
+and separate open-source notices control. The Microsoft components are
+supplied as part of this Windows application, not as independent SDKs
+or standalone distributions. Preserve all applicable copyright, patent
+and trademark notices. Do not imply Microsoft endorsement, distribute
+proprietary components independently, or apply additional license terms
+that would require disclosure or modification of proprietary Microsoft
+code contrary to its license. Use those components in accordance with
+their applicable platform, redistribution, technical and legal limits.
+No rights to proprietary Microsoft source code are granted by the
+MFDConnect MIT license.
+
+Read the applicable original terms before use or redistribution:
+Windows App SDK / Windows ML: package-specific texts under
+MFDConnect-Notices/Dependencies.
+Windows SDK:
+https://learn.microsoft.com/en-us/legal/windows-sdk/license
+Windows SDK REDIST list:
+https://learn.microsoft.com/en-us/legal/windows-sdk/redist
+Microsoft .NET Library:
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+.NET Windows license information:
+https://github.com/dotnet/core/blob/main/license-information-windows.md
+MSFS SDK:
+https://docs.flightsimulator.com/msfs2024/retail/introduction/sdk-eula/
+
+Microsoft.Windows.SDK.NET.Ref 10.0.26100.57: Microsoft.Windows.SDK.NET.dll
+and WinRT.Runtime.dll are named in the REDIST list; applicable original
+license conditions must be met. For .NET Runtime 10.0.16, see the
+package notices and the .NET Library terms for covered native binaries,
+including coreclr.dll and Microsoft.DiaSymReader.Native.amd64.dll.
+
+The applicable third-party terms provide their own warranty and
+liability limitations, subject to mandatory local law. Nothing here
+limits rights under applicable law or separate open-source licenses.
+
+By proceeding with installation, you acknowledge
+the applicable terms for the Microsoft components. This notice is not
+a grant of redistribution rights, is not Microsoft's original license
+text, and is not an authorization to redistribute SDK components.

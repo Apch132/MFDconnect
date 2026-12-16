@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Launcher.Pages.HardwarePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:hw="using:MFDConnect.Shared.Models.Hardware"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Launcher"
+    d:DataContext="{d:DesignInstance Type=vm:HardwarePageViewModel}"
+    Background="Transparent"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <!-- 015.8 — product cards: name · state · association · action · HID secondary -->
+    <ScrollViewer Style="{StaticResource MfdScrollViewerStyle}">
+        <StackPanel Style="{StaticResource LauncherPageStackStyle}">
+            <StackPanel Style="{StaticResource LauncherHeaderStackStyle}">
+                <TextBlock Text="INPUT DEVICES" FontSize="12" CharacterSpacing="140" Foreground="#56E7C3" />
+                <TextBlock Style="{StaticResource LauncherPageTitleStyle}" Text="{x:Bind ViewModel.PageTitle}" />
+                <TextBlock Style="{StaticResource LauncherPageSubtitleStyle}" Text="{x:Bind ViewModel.PageSubtitle}" />
+                <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="{x:Bind ViewModel.DiscoveryStatus, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource LauncherStatusTextStyle}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource LauncherPendingTextStyle}" Text="{x:Bind ViewModel.PendingChangeLabel, Mode=OneWay}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource LauncherActionBarStyle}">
+                <Button Style="{StaticResource MfdButtonStyle}" Command="{x:Bind ViewModel.RefreshDevicesCommand}" Content="Refresh" />
+                <Button Style="{StaticResource MfdButtonStyle}" Command="{x:Bind ViewModel.AutoAssociateCommand}" Content="Auto-associate" />
+            </StackPanel>
+
+            <Border Style="{StaticResource LauncherSectionBorderStyle}">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="Target MFD" />
+                    <ComboBox
+                        Style="{StaticResource MfdComboBoxStyle}"
+                        MinWidth="{StaticResource LauncherComboMinWidth}"
+                        DisplayMemberPath="DisplayName"
+                        ItemsSource="{x:Bind ViewModel.Instances, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedInstance, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnSpacing="12" RowSpacing="10">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Expander VerticalAlignment="Top" x:Name="Group0" Header="Associated" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.ConfiguredAssociations, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ConfiguredHardwareAssociationRow">
+                                    <Border Style="{StaticResource LauncherProductCardStyle}" Background="Transparent" BorderThickness="0,0,0,1" CornerRadius="0">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource LauncherValueStyle}"
+                                                FontWeight="SemiBold"
+                                                Text="{x:Bind Summary}"
+                                                TextWrapping="WrapWholeWords" />
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <Button
+                                                    Style="{StaticResource MfdButtonStyle}"
+                                                    Click="Disassociate_Click"
+                                                    Content="Disassociate"
+                                                    Tag="{x:Bind}" />
+                                                <Button
+                                                    Style="{StaticResource MfdButtonStyle}"
+                                                    Click="RemoveTarget_Click"
+                                                    Content="Remove"
+                                                    Tag="{x:Bind}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock
+                            Style="{StaticResource LauncherHelpTextStyle}"
+                            Text="A unique compatible MFD associates automatically." />
+                    </StackPanel>
+                </Expander>
+
+                <Expander VerticalAlignment="Top" x:Name="Group1" Header="Ready hardware" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                        <TextBlock Style="{StaticResource LauncherHelpTextStyle}" Text="{x:Bind ViewModel.EmptyStateLabel, Mode=OneWay}" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.PhysicalMfds, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="hw:ObservedHardwareDevice">
+                                    <Border Style="{StaticResource LauncherProductCardStyle}" Background="Transparent" BorderThickness="0,0,0,1" CornerRadius="0">
+                                        <StackPanel Style="{StaticResource LauncherFieldStackStyle}">
+                                            <Grid ColumnSpacing="{StaticResource MfdSpace3}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    Style="{StaticResource LauncherValueStyle}"
+                                                    FontSize="15"
+                                                    FontWeight="SemiBold"
+                                                    TextWrapping="WrapWholeWords" Text="{x:Bind Name}" />
+                                                <Border Grid.Column="1" Style="{StaticResource LauncherStatusChipStyle}">
+                                                    <TextBlock
+                                                        Style="{StaticResource LauncherChromeLabelStyle}"
+                                                        Foreground="{StaticResource MfdPhosphorBrush}"
+                                                        Text="{x:Bind vm:HardwarePageViewModel.DeviceState(IsPresent, ReadError)}" />
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="{x:Bind Manufacturer}" />
+                                            <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="ASSOCIATION" />
+                                            <TextBlock Style="{StaticResource LauncherValueStyle}" Text="{x:Bind Classification}" />
+                                            <Button
+                                                Style="{StaticResource MfdAccentButtonStyle}"
+                                                HorizontalAlignment="Left"
+                                                Click="AssociateHardware_Click"
+                                                Content="Associate"
+                                                Tag="{x:Bind}" />
+                                            <TextBlock Style="{StaticResource LauncherCaptionStyle}" Text="HID DETAILS" Margin="0,6,0,0" />
+                                            <TextBlock Style="{StaticResource LauncherMonoMetaStyle}">
+                                                <Run Text="{x:Bind Identity.VidPidLabel}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{x:Bind Identity.SerialNumber}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind Identity.AbbreviatedPath}" TextTrimming="CharacterEllipsis" />
+
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Expander>
+            </Grid>
+            <Expander x:Name="Group2" Header="Other peripherals" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock
+                        Style="{StaticResource LauncherHelpTextStyle}"
+                        Text="Visible for awareness — not MFD targets." />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.SimulationPeripherals, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="hw:ObservedHardwareDevice">
+                                <Border Style="{StaticResource LauncherSecondaryItemBorderStyle}">
+                                    <StackPanel Style="{StaticResource LauncherFieldStackStyle}">
+                                        <TextBlock Style="{StaticResource LauncherValueStyle}" FontWeight="SemiBold" Text="{x:Bind Name}" />
+                                        <TextBlock Style="{StaticResource LauncherMutedTextStyle}" Text="{x:Bind Manufacturer}" />
+                                        <TextBlock Style="{StaticResource LauncherMonoMetaStyle}" Text="{x:Bind Identity.VidPidLabel}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

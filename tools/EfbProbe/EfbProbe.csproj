@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MFDConnect.Core/MFDConnect.Core.csproj" />
+    <ProjectReference Include="../../src/MFDConnect.SimConnect/MFDConnect.SimConnect.csproj" />
+  </ItemGroup>
+  <!-- Local optional artifact only. Publishing requires a separate redistribution review. -->
+  <PropertyGroup>
+    <EfbBundle Condition="'$(EfbBundle)'==''">$(MSBuildThisFileDirectory)../../artifacts/EfbBridge</EfbBundle>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(EfbBundle)/abi.json')">
+    <Content Include="$(EfbBundle)/abi.json" Link="EfbBridge/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>

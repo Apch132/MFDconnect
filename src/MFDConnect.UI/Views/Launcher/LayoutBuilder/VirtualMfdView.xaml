@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Views.Launcher.LayoutBuilder.VirtualMfdView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:lb="using:MFDConnect.Shared.Models.LayoutBuilder"
+    xmlns:local="using:MFDConnect.UI.Views.Launcher.LayoutBuilder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Launcher"
+    d:DataContext="{d:DesignInstance Type=vm:MfdLayoutViewModel}"
+    mc:Ignorable="d">
+
+    <Grid x:Name="PanelRoot" RowSpacing="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Viewbox Stretch="Uniform">
+            <Canvas x:Name="Face">
+                <Grid x:Name="Opening" Background="Black" IsHitTestVisible="False" />
+                <Image x:Name="Reference" Stretch="Fill" IsHitTestVisible="False" />
+            </Canvas>
+        </Viewbox>
+        <!-- Auxiliary binding palette, outside the physical coordinate system. -->
+        <ScrollViewer
+            Grid.Row="1"
+            Margin="8,0"
+            VerticalAlignment="Center"
+            HorizontalScrollBarVisibility="Auto"
+            HorizontalScrollMode="Auto"
+            VerticalScrollBarVisibility="Disabled"
+            VerticalScrollMode="Disabled">
+            <ItemsControl ItemsSource="{Binding SpecialControls}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="lb:MfdSpecialControlItem">
+                        <local:SpecialControlBindingView
+                            MinWidth="64"
+                            Special="{Binding}"
+                            Layout="{Binding DataContext, ElementName=PanelRoot}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

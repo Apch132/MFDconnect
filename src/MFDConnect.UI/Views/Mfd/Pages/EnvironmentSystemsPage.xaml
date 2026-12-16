@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Mfd.Pages.EnvironmentSystemsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Mfd"
+    xmlns:pres="using:MFDConnect.Shared.Presentation"
+    xmlns:values="using:MFDConnect.UI.Controls.Values"
+    d:DataContext="{d:DesignInstance Type=vm:EnvironmentSystemsPageViewModel}"
+    Background="Black"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <Viewbox Stretch="Uniform">
+        <Canvas x:Name="InstrumentLayer" Width="768" Height="768" Background="Black" IsHitTestVisible="False" />
+    </Viewbox>
+</Page>

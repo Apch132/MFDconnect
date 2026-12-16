@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Diagnostics.DiagnosticCardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="RootBorder" Style="{StaticResource MfdDiagnosticCardStyle}">
+        <Grid RowSpacing="{StaticResource MfdSpace2}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource MfdSpace2}">
+                <TextBlock
+                    x:Name="GlyphText"
+                    Style="{StaticResource MfdStatusGlyphStyle}"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="TitleText"
+                    Style="{StaticResource MfdSectionHeaderStyle}"
+                    VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="DetailText"
+                Grid.Row="1"
+                Style="{StaticResource MfdValueDisplayStyle}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                x:Name="LevelText"
+                Grid.Row="2"
+                Style="{StaticResource MfdStatusCaptionStyle}" />
+        </Grid>
+    </Border>
+</UserControl>

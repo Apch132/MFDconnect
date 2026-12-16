@@ -1,304 +1,105 @@
-# MFDConnect — Work in Progress
+# MFDConnect
 
-> **Universal tactical MFD for Microsoft Flight Simulator 2024**
-> Hardware-first · Native Windows application · Currently in active development
+**Universal tactical MFD for Microsoft Flight Simulator 2024**
 
-**MFDConnect** is an experimental Multi-Function Display system designed primarily for **Microsoft Flight Simulator 2024** and the **WINCTRL / WinWing MFD + D1 display**.
+Native Windows application · WINWING / WINCTRL MFD + D1 · Open source (MIT)
 
-The goal is not to reproduce a Garmin, G1000, or the avionics of a specific aircraft.
+MFDConnect turns compatible physical multifunction displays into aircraft-agnostic simulator instruments. It is designed for situational awareness, with contextual physical buttons rather than touchscreen interaction. It does not emulate the avionics of a particular aircraft.
 
-MFDConnect is being built as a **universal, modular and tactical MFD**, focused on situational awareness and designed around one core principle:
+## What MFDConnect offers
 
-> **The hardware is the interface.**
+- **Three native Launcher presentations:** MFD, Tactical Kneeboard and Classic. All share hardware associations, display configuration, session controls and preferences.
+- **Physical MFD operation:** contextual OSB navigation, per-display Layout / Key Bindings, software brightness, day/night presets and dedicated hardware controls.
+- **HUD:** full-screen tactical flight presentation driven by the simulator's actual attitude, airspeed, altitude and navigation data.
+- **Moving map:** MapLibre vector and satellite basemaps, terrain, 2D/tilted views, independent scales, FOLLOW/FREE/N UP, trail and configurable aircraft symbols.
+- **Aircraft systems:** animated ENGINE instruments for jet, turboprop, piston and helicopter, with MAIN/SYS views and engine selection; dedicated fuel, electrical, hydraulic, gear and other systems pages.
+- **Navigation and flight management:** HSI, radio, autopilot, environment, optional EFB flight plan and native checklists on compatible aircraft.
+- **Shared acquisition:** one native C# x64 SimConnect connection serves independent MFD windows. Missing or unsupported data remains explicitly unavailable.
 
-The physical MFD controls the software.
-No touchscreen. No mouse required in flight.
+## Screenshots
 
----
+### MFD pages
 
-## 🎥 Development demos
+Examples of the native operational display. The upper black area of the full D1 capture corresponds to the portion hidden behind the physical bezel.
 
-> These videos show MFDConnect running during active development on the target hardware.
-> UI, behavior and features shown here are **work in progress** and may change before V1.
+| MAP | HUD |
+| :---: | :---: |
+| <img src="docs/assets/screenshots/page-map.webp" width="360" alt="Moving map with navigation aids and aircraft trail"> | <img src="docs/assets/screenshots/page-hud.webp" width="360" alt="Tactical HUD in flight"> |
+| Navigation aids, terrain and aircraft tracking | Flight and attitude information |
 
-### MFD demo
-<img width="600" height="338" alt="mfdtest" src="https://github.com/user-attachments/assets/2094a611-d492-427f-b1a1-9f53c220da1d" />
+| ENGINE | RDR / TERR |
+| :---: | :---: |
+| <img src="docs/assets/screenshots/page-engine.webp" width="360" alt="Jet engine instruments and animated turbine representation"> | <img src="docs/assets/screenshots/page-rdr-terr.webp" width="360" alt="Forward terrain visualization"> |
+| Jet engine MAIN page | Forward terrain display (not weather radar) |
 
+### Three Launcher presentations
 
-### ENGINE demo
+**MFD — display association and routing**
 
-<img width="600" height="338" alt="mfdengtest" src="https://github.com/user-attachments/assets/277f86c9-f165-4a1c-b33b-ed737a24e79b" />
+![MFD Launcher display association](docs/assets/screenshots/launcher-mfd-displays.webp)
 
----
+**Tactical Kneeboard — Layout / Key Bindings**
 
-## 🚧 Current status
+![Tactical Kneeboard physical key bindings](docs/assets/screenshots/launcher-tactical-keybindings.webp)
 
-**MFDConnect is a work in progress and remains in active development.**
+**Classic — configuration overview**
 
-Significant progress has been made recently, bringing the project much closer to its intended V1 experience. Development and testing are ongoing.
+![Classic Launcher overview](docs/assets/screenshots/launcher-classic-overview.webp)
 
-**[Development updates — 12/12/26](dev_update.md)**
+## Reference hardware
 
-The project is already functional in several areas, but **V1 is not released yet**.
+<p align="center">
+  <img src="src/MFDConnect.UI/Assets/Hardware/ddi-front.png" width="300" alt="MFD hardware reference photograph">
+</p>
 
-Current development focuses on building and validating the MFD experience on the physical D1 hardware before the project enters its stabilization and release phases.
+The reference device is a compatible WINWING / WINCTRL MFD with the D1 USB display. The physical unit offers 44 buttons, a BRT encoder, an axis and a three-position switch. Windows exposes the D1 as 768 × 1024 pixels; the visible instrument occupies a 768 × 768 square starting at y = 256.
 
-### Current build
+Other devices and simulators are not currently qualified. See the [hardware guide](docs/hardware.md) and [measured HID mapping](docs/CARRIERACE-MFD-C-HID.md).
 
-`0.16.7.x`
+## Installation
 
-### Development status
+Current build: **1.0.0**
 
-| Area                       | Status                                    |
-| -------------------------- | ----------------------------------------- |
-| Core architecture          | Functional                                |
-| SimConnect integration     | Functional                                |
-| Hardware / HID             | Functional                                |
-| Launcher                   | Functional · UI subject to major redesign |
-| Layout Builder             | Functional                                |
-| Keymap Builder             | Functional                                |
-| HOME / physical navigation | Functional                                |
-| HUD                        | Functional                                |
-| MAP                        | Functional · physical validation ongoing  |
-| ENGINE                     | Functional                                |
-| Additional system pages    | In development                            |
-| Stabilization              | Not started                               |
-| Packaging / public V1      | Not started                               |
+Windows x64 and Microsoft Flight Simulator 2024 are required for normal simulator use. The installer includes .NET and Windows App SDK runtimes and checks Visual C++ x64 and WebView2 Evergreen prerequisites. Internet access is needed for map resources and missing prerequisite downloads.
 
-> **Functional does not mean final.**
-> MFDConnect is under active development and several interfaces, workflows and visual elements will evolve significantly before V1.
+1. Download the Windows setup from [GitHub Releases](https://github.com/Apch132/MFDconnect/releases) when a release is available.
+2. Run setup and start MFDConnect.
+3. Associate the physical hardware and D1 in the Launcher, configure Layout / Key Bindings, then start the MFD session.
+4. For FPL and CHK, install the optional Community bridge from Launcher Settings with MSFS closed, then restart the simulator.
 
----
+See [installation and updates](tools/Installer/README.md) and [Launcher operation](docs/launcher.md). The setup is unsigned. No development SDK is required for end users.
 
-# Hardware first
+## Known limitations
 
-MFDConnect is currently designed around:
+- WXR and MAP WX have no verified external native weather return source; they explicitly show unavailable status. TERR is a terrain visualization, not weather radar.
+- Native traffic and regional navigation facilities have simulator-dependent coverage and data availability. AIRSPC has no implemented acquisition source.
+- Native checklist availability depends on the aircraft; checklist synchronization is one-way.
+- Individual system measurements depend on aircraft capabilities and the SDK. No universal compatibility, live-aircraft use or exhaustive physical multi-display validation is claimed.
+- The reference PC passed installation, same-version reinstallation and uninstall checks. Missing-prerequisite installation on clean Windows, distinct-version upgrades and failure rollback have not been independently qualified.
 
-**WINCTRL / WinWing MFD**
-**WINCTRL / WinWing D1 USB display**
+## Build and contribute
 
-The reference hardware provides:
+The application is written in C# / .NET 10 with WinUI 3 and Windows App SDK 2.4.0. MAP uses WebView2 and MapLibre. From a Windows x64 development environment, run:
 
-* 44 physical buttons
-* BRT encoder
-* analog axis
-* 3-position switch
-* dedicated USB display
+```powershell
+dotnet restore src/MFDConnect.sln
+dotnet build src/MFDConnect.sln -c Release -p:Platform=x64
+dotnet test src/MFDConnect.sln -c Release -p:Platform=x64
+dotnet run --project tools/LauncherChecks -c Release
+dotnet run --project tools/TelemetryBench -c Release -- selftest
+dotnet run --project src/MFDConnect.Launcher -c Release -p:Platform=x64 -r win-x64
+```
 
-The D1 is exposed by Windows as a `768 × 1024` portrait display.
+The Release baseline passed 1,720 automated tests. The optional [EFB bridge](docs/efb-bridge.md) has its own SDK build procedure. See the [technical documentation](docs/README.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md). Technical research into HID reports, SimConnect ABI, traffic, navigation facilities and weather radar is included to help other developers reproduce the findings. Contributions toward a documented native weather source are welcome.
 
-The physical MFD reveals a `768 × 768` working area inside that display.
+## License and independence
 
-MFDConnect renders directly into this space to make the software and physical hardware behave as a single instrument.
+MFDConnect is licensed under [MIT](LICENSE) for project-owned material. Third-party components and artwork retain their own terms; see [third-party notices](THIRD-PARTY-NOTICES.md). The native SimConnect DLL is proprietary and not covered by MIT.
 
----
-
-# A real MFD, not a desktop dashboard
-
-The final MFD interface is designed to feel like **modern cockpit avionics**.
-
-It takes inspiration from contemporary military and training aircraft without attempting to reproduce any specific cockpit.
-
-The UI is built around:
-
-* immediate readability
-* physical softkeys
-* contextual controls
-* functional colors
-* aircraft telemetry
-* situational awareness
-* minimal visual noise
-* useful animations
-* honest representation of available simulator data
-
-Every color has a purpose.
-
-Every control displayed around the screen corresponds to the physical hardware.
-
-The MFD itself is not designed around clickable widgets.
-
----
-
-# HUD
-
-The HUD page provides a dedicated tactical flight presentation designed specifically for MFDConnect.
-
-It is not intended to reproduce the HUD of a particular aircraft.
-
-The objective is to provide essential flight and navigation information in a compact, immediately readable presentation suitable for the physical D1 display.
-
----
-
-# MAP
-
-MFDConnect includes its own mapping system rather than relying on aircraft avionics.
-
-The current implementation is based around **MapLibre** with independent data providers.
-
-Development currently includes:
-
-* aircraft position
-* navigation information
-* multiple map layers
-* terrain and geographic information
-* tactical overlays
-* 2D/3D rendering
-* GeoLibre integration
-
-The mapping architecture deliberately separates the rendering engine from the underlying data sources.
-
----
-
-# Aircraft systems
-
-MFDConnect is progressively introducing dedicated animated system pages.
-
-The objective is not to display telemetry as tables.
-
-Instead, aircraft systems should be understandable **at a glance** through gauges, diagrams, flows and state changes.
-
-Current and planned presentations include:
-
-**ENGINE**
-Engine parameters, power, throttle, temperatures, pressures and operating state.
-
-**FUEL**
-Tanks, quantities, consumption, pumps, valves and fuel flow.
-
-**ELECTRICAL**
-Battery, generators, buses, connections and electrical distribution.
-
-**HYDRAULICS**
-Circuits, pumps, reservoirs, pressure and hydraulic consumers.
-
-Only information actually available from the simulator is displayed.
-
-MFDConnect does not invent missing aircraft data.
-
----
-
-# Launcher
-
-MFDConnect includes a native Windows configuration application used to prepare and control the MFD environment.
-
-The current Launcher is **functional**, providing access to areas such as:
-
-* displays
-* hardware
-* profiles
-* MFD layouts
-* diagnostics
-* runtime/session configuration
-
-Its current interface represents the present development state of the project, **not the intended final V1 experience**.
-
-The Launcher UI/UX is expected to undergo a major redesign before release.
-
----
-
-# Layout Builder
-
-Different users and hardware configurations should not require hard-coded layouts.
-
-The **Layout Builder** allows MFD pages and functions to be assigned to the physical MFD layout.
-
-The resulting configuration becomes the source of truth used by the runtime.
-
----
-
-# Keymap Builder
-
-MFDConnect also includes a dedicated **Keymap Builder**.
-
-Instead of treating physical buttons as arbitrary input numbers, configuration is centered around assigning application functions to physical controls.
-
-This allows the same hardware controls to become contextual once a page is opened.
-
-A button assigned to a main page from HOME can therefore expose page-specific functionality while that page is active.
-
----
-
-# One simulator connection, multiple displays
-
-The architecture is designed around a shared simulator state.
-
-A single SimConnect connection feeds the MFD environment while individual MFD windows maintain their own runtime state.
-
-The long-term architecture supports:
-
-`0..n` independent MFD windows
-
-without creating an arbitrary software limit on the number of displays.
-
----
-
-# Where MFDConnect is going
-
-The current priority is simple:
-
-### V1 — Finish MFDConnect
-
-Complete the original WINCTRL / WinWing + D1 implementation for Microsoft Flight Simulator 2024.
-
-That includes final MFD pages, physical validation, stabilization, Launcher redesign and packaging.
-
-### V2 — Multi-hardware
-
-Once V1 is complete, the architecture can evolve toward other MFD hardware and generic configurations.
-
-This may include resizable simulated MFD environments and support for community hardware adaptations.
-
-### V3 — Multi-simulator
-
-Future development may investigate support for other flight simulators such as:
-
-* DCS
-* X-Plane
-
-These are future directions, **not V1 promises**.
-
----
-
-# Why this page exists
-
-MFDConnect is still being built.
-
-This repository/page exists simply to show the project evolving:
-
-**the hardware, the experiments, the UI, the working features and the progress toward V1.**
-
-It is not a release page.
-
-It is not documentation for installing MFDConnect.
-
-It is a window into the development of the project.
-
----
-
-## Work in progress
-
-Features, interfaces and implementation details shown here may change before release.
-
-Some parts are already running on the physical hardware.
-
-Others are still being designed, implemented or validated.
-
-**MFDConnect V1 is not available yet.**
-
----
-
-### MFDConnect
-
-**Microsoft Flight Simulator 2024**
-**WINCTRL / WinWing MFD + D1**
-**Windows · Native · Hardware-first**
-
-*Built around the idea that the best cockpit interface is the hardware already under your fingers.*
-
----
+MFDConnect is an independent, unofficial project, not affiliated with or endorsed by Microsoft, Asobo Studio, WINWING or WINCTRL. For simulation only — not real-world navigation or flight operations.
 
 ## Support the project
 
-If you enjoy my work, feel free to buy me a beer! Your support is appreciated, but never expected.
+If you enjoy my work, feel free to buy me a beer. Your support is appreciated, but never expected.
 
 [![Buy me a beer](https://img.shields.io/badge/Buy%20me%20a%20beer-Support-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/apch132)

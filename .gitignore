@@ -1,0 +1,136 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+out/
+_build/
+bld/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.appxupload
+*.msixupload
+
+## Visual Studio / MSBuild
+.vs/
+*.userproj.user
+*.csproj.user
+*.vbproj.user
+*.fsproj.user
+*.suo
+*.usersscc
+*.vssscc
+*.pidb
+*.svclog
+*.scc
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+ipch/
+*.psess
+*.vsp
+*.vspx
+*.sap
+*.gpState
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+## Rider / JetBrains
+.idea/
+*.sln.iml
+*.DotSettings.user
+
+## VS Code
+.vscode/
+
+## User / local settings
+*.user
+*.userosscache
+*.sln.docstates
+local.settings.json
+appsettings.*.local.json
+*.local.json
+
+## NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Test / coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*/
+TestResults/
+*.testsettings
+*.vsmdi
+
+# Temporary development artifacts
+/artifacts/
+/prototype/
+
+## Caches
+*.cache
+*.tmp
+*.temp
+.cache/
+.nuget/
+packages/
+
+## Logs
+*.log
+*.tlog
+
+## Windows / OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+[Dd]esktop.ini
+*.lnk
+
+## Secrets / credentials (never commit)
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+
+## Publish / packaging intermediates
+AppPackages/
+BundleArtifacts/
+Package.StoreAssociation.xml
+_pkginfo.txt
+*.appinstaller
+
+# Optional, separately licensed user-installed aircraft artwork (not shipped by default)
+/src/MFDConnect.UI/Assets/Map/aircraft-pack/

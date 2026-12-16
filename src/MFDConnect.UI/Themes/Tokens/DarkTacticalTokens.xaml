@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      015.6 — Launcher presentation tokens.
+      015.0–015.5 visual direction rejected · green functional accent · no cyan UI.
+      Semantic colors, spacing, margins, radii, thicknesses, typography, status.
+    -->
+
+    <!-- Palette (Orion cockpit) -->
+    <Color x:Key="MfdBackgroundColor">#FF0B0F0D</Color>
+    <Color x:Key="MfdSurfaceColor">#FF121916</Color>
+    <Color x:Key="MfdSurfaceElevatedColor">#FF1C2621</Color>
+    <Color x:Key="MfdBorderColor">#FF2A3830</Color>
+    <Color x:Key="MfdBorderStrongColor">#FF3A4D42</Color>
+    <Color x:Key="MfdPhosphorColor">#FF3EC478</Color>
+    <Color x:Key="MfdPhosphorDimColor">#FF2A8F56</Color>
+    <Color x:Key="MfdAccentDimColor">#243EC478</Color>
+    <Color x:Key="MfdInkColor">#FFD7E6DC</Color>
+    <Color x:Key="MfdInkMutedColor">#FF8AA394</Color>
+    <Color x:Key="MfdInkDimColor">#FF5F7367</Color>
+    <!-- Legacy key retained as accent alias (no cyan UI) -->
+    <Color x:Key="MfdCyanColor">#FF3EC478</Color>
+    <Color x:Key="MfdVioletColor">#FFAA88FF</Color>
+    <Color x:Key="MfdCautionColor">#FFC9A227</Color>
+    <Color x:Key="MfdWarningColor">#FFD45B5B</Color>
+    <Color x:Key="MfdOkColor">#FF3EC478</Color>
+    <Color x:Key="MfdErrorColor">#FFD45B5B</Color>
+    <Color x:Key="MfdDisabledColor">#FF4A5A52</Color>
+    <Color x:Key="MfdHiddenAreaColor">#FF000000</Color>
+    <Color x:Key="MfdViewportColor">#FF000000</Color>
+    <Color x:Key="MfdSafeGuideColor">#663EC478</Color>
+    <Color x:Key="MfdDevBadgeColor">#FFC9A227</Color>
+
+    <SolidColorBrush x:Key="MfdBackgroundBrush" Color="{StaticResource MfdBackgroundColor}" />
+    <SolidColorBrush x:Key="MfdSurfaceBrush" Color="{StaticResource MfdSurfaceColor}" />
+    <SolidColorBrush x:Key="MfdSurfaceElevatedBrush" Color="{StaticResource MfdSurfaceElevatedColor}" />
+    <SolidColorBrush x:Key="MfdBorderBrush" Color="{StaticResource MfdBorderColor}" />
+    <SolidColorBrush x:Key="MfdBorderStrongBrush" Color="{StaticResource MfdBorderStrongColor}" />
+    <SolidColorBrush x:Key="MfdPhosphorBrush" Color="{StaticResource MfdPhosphorColor}" />
+    <SolidColorBrush x:Key="MfdPhosphorDimBrush" Color="{StaticResource MfdPhosphorDimColor}" />
+    <SolidColorBrush x:Key="MfdAccentDimBrush" Color="{StaticResource MfdAccentDimColor}" />
+    <SolidColorBrush x:Key="MfdInkBrush" Color="{StaticResource MfdInkColor}" />
+    <SolidColorBrush x:Key="MfdInkMutedBrush" Color="{StaticResource MfdInkMutedColor}" />
+    <SolidColorBrush x:Key="MfdInkDimBrush" Color="{StaticResource MfdInkDimColor}" />
+    <SolidColorBrush x:Key="MfdCyanBrush" Color="{StaticResource MfdCyanColor}" />
+    <SolidColorBrush x:Key="MfdVioletBrush" Color="{StaticResource MfdVioletColor}" />
+    <SolidColorBrush x:Key="MfdCautionBrush" Color="{StaticResource MfdCautionColor}" />
+    <SolidColorBrush x:Key="MfdWarningBrush" Color="{StaticResource MfdWarningColor}" />
+    <SolidColorBrush x:Key="MfdOkBrush" Color="{StaticResource MfdOkColor}" />
+    <SolidColorBrush x:Key="MfdErrorBrush" Color="{StaticResource MfdErrorColor}" />
+    <SolidColorBrush x:Key="MfdDisabledBrush" Color="{StaticResource MfdDisabledColor}" />
+    <SolidColorBrush x:Key="MfdHiddenAreaBrush" Color="{StaticResource MfdHiddenAreaColor}" />
+    <SolidColorBrush x:Key="MfdViewportBrush" Color="{StaticResource MfdViewportColor}" />
+    <SolidColorBrush x:Key="MfdSafeGuideBrush" Color="{StaticResource MfdSafeGuideColor}" />
+    <SolidColorBrush x:Key="MfdDevBadgeBrush" Color="{StaticResource MfdDevBadgeColor}" />
+    <SolidColorBrush x:Key="MfdModalDimBrush" Color="#A6000000" />
+    <SolidColorBrush x:Key="MfdOverlayBrush" Color="#CC0B0F0D" />
+
+    <!-- Typography -->
+    <x:Double x:Key="MfdDisplayFontSize">28</x:Double>
+    <x:Double x:Key="MfdTitleFontSize">18</x:Double>
+    <x:Double x:Key="MfdHeaderFontSize">14</x:Double>
+    <x:Double x:Key="MfdBodyFontSize">13</x:Double>
+    <x:Double x:Key="MfdCaptionFontSize">11</x:Double>
+    <x:Double x:Key="MfdMonoFontSize">12</x:Double>
+    <FontFamily x:Key="MfdFontFamily">Segoe UI Variable</FontFamily>
+    <FontFamily x:Key="MfdMonoFontFamily">Consolas</FontFamily>
+
+    <!-- Spacing scale -->
+    <x:Double x:Key="MfdSpace0">0</x:Double>
+    <x:Double x:Key="MfdSpace1">4</x:Double>
+    <x:Double x:Key="MfdSpace2">8</x:Double>
+    <x:Double x:Key="MfdSpace3">12</x:Double>
+    <x:Double x:Key="MfdSpace4">16</x:Double>
+    <x:Double x:Key="MfdSpace5">24</x:Double>
+    <x:Double x:Key="MfdSpace6">32</x:Double>
+
+    <!-- Margins / padding -->
+    <Thickness x:Key="MfdMarginNone">0</Thickness>
+    <Thickness x:Key="MfdMarginXs">4</Thickness>
+    <Thickness x:Key="MfdMarginSm">8</Thickness>
+    <Thickness x:Key="MfdMarginMd">12</Thickness>
+    <Thickness x:Key="MfdMarginLg">16</Thickness>
+    <Thickness x:Key="MfdMarginXl">24</Thickness>
+    <Thickness x:Key="MfdShellPadding">0</Thickness>
+    <Thickness x:Key="MfdPanelPadding">12,10</Thickness>
+    <Thickness x:Key="MfdSectionPadding">12,10</Thickness>
+    <Thickness x:Key="MfdCardPadding">10,8</Thickness>
+    <Thickness x:Key="MfdContentSafePadding">8,0</Thickness>
+
+    <!-- Corner radii (Orion: 10 panel · 8 inner · 6 controls) -->
+    <CornerRadius x:Key="MfdCornerRadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="MfdCornerRadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="MfdCornerRadiusMd">8</CornerRadius>
+    <CornerRadius x:Key="MfdCornerRadiusLg">10</CornerRadius>
+    <x:Double x:Key="MfdCornerRadius">8</x:Double>
+
+    <!-- Border thicknesses -->
+    <Thickness x:Key="MfdBorderThicknessNone">0</Thickness>
+    <Thickness x:Key="MfdBorderThicknessThin">1</Thickness>
+    <Thickness x:Key="MfdBorderThicknessMedium">1</Thickness>
+    <Thickness x:Key="MfdBorderThicknessAccent">0,0,0,1</Thickness>
+
+    <!-- Launcher shell (015.6 Orion) — compact titlebar · narrow rail · flush chrome -->
+    <x:Double x:Key="LauncherNavWidth">88</x:Double>
+    <x:Double x:Key="LauncherBodyColumnSpacing">0</x:Double>
+    <x:Double x:Key="LauncherHeaderMinHeight">42</x:Double>
+    <x:Double x:Key="LauncherFooterMinHeight">36</x:Double>
+    <x:Double x:Key="LauncherNavItemMinHeight">36</x:Double>
+    <x:Double x:Key="MfdButtonMinHeight">30</x:Double>
+    <x:Double x:Key="MfdButtonMinWidth">72</x:Double>
+    <x:Double x:Key="MfdButtonCompactMinWidth">36</x:Double>
+    <x:Double x:Key="LauncherSelectionPipeWidth">3</x:Double>
+    <x:Double x:Key="LauncherPlaceholderMinHeight">96</x:Double>
+    <Thickness x:Key="LauncherBodyMargin">0</Thickness>
+    <Thickness x:Key="LauncherNavPadding">6,12</Thickness>
+    <Thickness x:Key="LauncherChromePadding">14,0</Thickness>
+    <Thickness x:Key="LauncherNavLabelMargin">0,2,0,0</Thickness>
+    <Thickness x:Key="LauncherNavItemMargin">0,3</Thickness>
+    <Thickness x:Key="LauncherPlaceholderPadding">20,28</Thickness>
+    <Thickness x:Key="MfdButtonPadding">12,7</Thickness>
+    <Thickness x:Key="MfdButtonCompactPadding">8,4</Thickness>
+    <Thickness x:Key="LauncherAccentBar">0,0,0,1</Thickness>
+    <Thickness x:Key="LauncherWorkspaceAccent">0</Thickness>
+    <Thickness x:Key="LauncherSeparatorThickness">0,0,0,1</Thickness>
+    <Thickness x:Key="LauncherSeparatorMargin">0,6,0,6</Thickness>
+    <Thickness x:Key="MfdDialogPadding">16,14</Thickness>
+    <Thickness x:Key="MfdBadgePadding">8,3</Thickness>
+    <Thickness x:Key="MfdDigitalPadding">10,6</Thickness>
+    <Thickness x:Key="LauncherWorkspacePadding">12</Thickness>
+    <Thickness x:Key="LauncherStatusBarPadding">14,10</Thickness>
+
+    <!-- Layout Builder — central MFD · secondary rails -->
+    <x:Double x:Key="LayoutBuilderRailWidth">168</x:Double>
+    <x:Double x:Key="LayoutBuilderPaletteWidth">200</x:Double>
+    <x:Double x:Key="LayoutBuilderStageMinWidth">480</x:Double>
+    <x:Double x:Key="LayoutBuilderColumnSpacing">12</x:Double>
+    <Thickness x:Key="LayoutBuilderStagePadding">10</Thickness>
+    <Thickness x:Key="LayoutBuilderStageAccent">1</Thickness>
+    <Thickness x:Key="LayoutBuilderChipPadding">8,5</Thickness>
+    <!-- Legacy key name · green accent fill (no cyan) -->
+    <SolidColorBrush x:Key="LayoutBuilderDropFillCyan" Color="#403EC478" />
+    <SolidColorBrush x:Key="LayoutBuilderDropFillPhosphor" Color="#403EC478" />
+
+    <!-- Launcher pages — shared density -->
+    <x:Double x:Key="LauncherComboMinWidth">220</x:Double>
+    <x:Double x:Key="LauncherFieldLabelWidth">64</x:Double>
+    <x:Double x:Key="LauncherMetricTileMinHeight">64</x:Double>
+    <Thickness x:Key="LauncherListItemPadding">10,8</Thickness>
+    <Thickness x:Key="LauncherListItemMargin">0,3</Thickness>
+    <Thickness x:Key="LauncherPagePadding">0</Thickness>
+    <x:Double x:Key="LayoutBuilderSlotCaptionFontSize">9</x:Double>
+
+    <!-- D1 layout helpers -->
+    <x:Double x:Key="MfdD1PhysicalWidth">768</x:Double>
+    <x:Double x:Key="MfdD1PhysicalHeight">1024</x:Double>
+    <x:Double x:Key="MfdD1VisibleOffsetY">256</x:Double>
+    <x:Double x:Key="MfdD1VisibleSize">768</x:Double>
+    <x:Double x:Key="MfdD1SafeInsetX">8</x:Double>
+    <x:Double x:Key="MfdD1SafeWidth">752</x:Double>
+
+</ResourceDictionary>

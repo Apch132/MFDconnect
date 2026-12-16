@@ -1,0 +1,38 @@
+name: MFDConnect Windows validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build native launcher
+        run: dotnet build src/MFDConnect.Launcher -p:Platform=x64 -c Release
+      - name: Verify WinUI
+        if: always()
+        run: dotnet test tests/MFDConnect.UI.Tests -c Release
+      - name: Verify runtime
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($suite in 'SimConnect','Core','Persistence','Hardware') {
+            dotnet test "tests/MFDConnect.$suite.Tests" -c Release
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Verify probe contracts and historical failure gates
+        if: always()
+        run: dotnet run --project tools/TelemetryBench -c Release -- selftest
+      - name: Verify silent stream and slow subscriber
+        if: always()
+        run: |
+          dotnet run --project tools/TelemetryBench -- silence 10 3
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dotnet run --project tools/TelemetryBench -- slow 10 3

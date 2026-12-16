@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Common.NumericEditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="RootBorder" Style="{StaticResource MfdNumericEditorStyle}">
+        <Grid RowSpacing="{StaticResource MfdSpace2}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid ColumnSpacing="{StaticResource MfdSpace2}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="LabelText"
+                    Style="{StaticResource MfdValueLabelStyle}"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="ModeText"
+                    Grid.Column="1"
+                    Style="{StaticResource MfdStatusCaptionStyle}"
+                    VerticalAlignment="Center" />
+            </Grid>
+
+            <StackPanel
+                Grid.Row="1"
+                Orientation="Horizontal"
+                Spacing="{StaticResource MfdSpace2}"
+                HorizontalAlignment="Right">
+                <TextBlock
+                    x:Name="StateGlyphText"
+                    Style="{StaticResource MfdStatusGlyphStyle}"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="ValueText"
+                    Style="{StaticResource MfdDigitalDigitsStyle}"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="UnitText"
+                    Style="{StaticResource MfdUnitStyle}"
+                    VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="FieldHintText"
+                Grid.Row="2"
+                Style="{StaticResource MfdStatusCaptionStyle}"
+                HorizontalAlignment="Right" />
+        </Grid>
+    </Border>
+</UserControl>

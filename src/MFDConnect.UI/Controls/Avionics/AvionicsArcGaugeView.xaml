@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Avionics.AvionicsArcGaugeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:MFDConnect.UI.Controls.Avionics"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    MinWidth="96"
+    MinHeight="80">
+
+    <Grid>
+        <Canvas x:Name="ArcCanvas" SizeChanged="OnSizeChanged" />
+        <local:AvionicsNeedleView
+            x:Name="Needle"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
+        <StackPanel
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Center"
+            Margin="0,0,0,4"
+            Spacing="{StaticResource AvionicsSpace1}">
+            <TextBlock x:Name="ValueDisplay" Style="{StaticResource AvionicsSecondaryValueStyle}" HorizontalAlignment="Center" />
+            <TextBlock x:Name="LabelDisplay" Style="{StaticResource AvionicsLabelStyle}" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

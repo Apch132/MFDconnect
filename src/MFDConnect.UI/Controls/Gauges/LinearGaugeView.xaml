@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Gauges.LinearGaugeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:gauges="using:MFDConnect.UI.Controls.Gauges"
+    mc:Ignorable="d">
+
+    <Grid RowSpacing="{StaticResource MfdSpace1}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="{StaticResource MfdSpace2}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="LabelText"
+                Style="{StaticResource MfdGaugeLabelStyle}"
+                VerticalAlignment="Center" />
+
+            <TextBlock
+                x:Name="ValueText"
+                Grid.Column="1"
+                Style="{StaticResource MfdGaugeValueStyle}"
+                VerticalAlignment="Center" />
+
+            <TextBlock
+                x:Name="UnitText"
+                Grid.Column="2"
+                Style="{StaticResource MfdUnitStyle}"
+                VerticalAlignment="Center" />
+        </Grid>
+
+        <Border
+            x:Name="Track"
+            Grid.Row="1"
+            Style="{StaticResource MfdGaugeTrackStyle}"
+            Height="14"
+            SizeChanged="OnTrackSizeChanged">
+            <Border
+                x:Name="Fill"
+                Style="{StaticResource MfdGaugeFillStyle}"
+                HorizontalAlignment="Left"
+                Width="0" />
+        </Border>
+
+        <gauges:TickScaleView
+            x:Name="Ticks"
+            Grid.Row="2"
+            Height="8" />
+    </Grid>
+</UserControl>

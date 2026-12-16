@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Common.ConfirmationDialogView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="RootBorder" Style="{StaticResource MfdConfirmationDialogStyle}">
+        <Grid RowSpacing="{StaticResource MfdSpace3}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource MfdPageTitleStyle}"
+                HorizontalAlignment="Left" />
+
+            <TextBlock
+                x:Name="MessageText"
+                Grid.Row="1"
+                Style="{StaticResource MfdValueDisplayStyle}"
+                TextWrapping="Wrap"
+                HorizontalAlignment="Left"
+                TextAlignment="Left" />
+
+            <Grid
+                Grid.Row="2"
+                ColumnSpacing="{StaticResource MfdSpace4}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource MfdSpace2}" HorizontalAlignment="Left">
+                    <TextBlock
+                        x:Name="CancelGlyphText"
+                        Style="{StaticResource MfdStatusGlyphStyle}"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="CancelLabelText"
+                        Style="{StaticResource MfdStatusLabelStyle}"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource MfdSpace2}"
+                    HorizontalAlignment="Right">
+                    <TextBlock
+                        x:Name="ConfirmGlyphText"
+                        Style="{StaticResource MfdStatusGlyphStyle}"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="ConfirmLabelText"
+                        Style="{StaticResource MfdStatusLabelStyle}"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock
+                x:Name="OutcomeText"
+                Grid.Row="3"
+                Style="{StaticResource MfdStatusCaptionStyle}"
+                HorizontalAlignment="Left" />
+        </Grid>
+    </Border>
+</UserControl>

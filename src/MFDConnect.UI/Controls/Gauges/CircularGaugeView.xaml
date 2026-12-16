@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Controls.Gauges.CircularGaugeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    MinWidth="100"
+    MinHeight="100">
+
+    <Grid>
+        <Canvas
+            x:Name="GaugeCanvas"
+            SizeChanged="OnCanvasSizeChanged" />
+
+        <StackPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Spacing="{StaticResource MfdSpace1}">
+            <TextBlock
+                x:Name="ValueText"
+                Style="{StaticResource MfdGaugeValueStyle}"
+                HorizontalAlignment="Center" />
+            <TextBlock
+                x:Name="LabelText"
+                Style="{StaticResource MfdGaugeLabelStyle}"
+                HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

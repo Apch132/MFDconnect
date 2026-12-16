@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\MFDConnect.Core\MFDConnect.Core.csproj" />
+    <ProjectReference Include="..\MFDConnect.Shared\MFDConnect.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/Hardware/ddi-front.png" LogicalName="MFDConnect.Ddi.png" />
+    <EmbeddedResource Include="Assets\Launcher\*.*" LogicalName="MFDConnect.Launcher.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Engine\*.jpg" LogicalName="MFDConnect.Engine.%(Filename)%(Extension)" />
+    <Content Include="Assets\Map\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>MFDConnect.UI</RootNamespace>
+    <AssemblyName>MFDConnect.UI</AssemblyName>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+</Project>

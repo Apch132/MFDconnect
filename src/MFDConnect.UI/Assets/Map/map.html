@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MFDConnect MAP</title>
+  <!-- MapLibre GL JS 4.7.1 (CDN). Offline / local packaging parked for module 024. -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000000; overflow: hidden; }
+    #map { position: absolute; inset: 0; background: #000000; }
+    #diag {
+      display: none;
+    }
+    #nm-scale {
+      position: absolute; right: min(96px, 12.5vw); bottom: 116px;
+      color: #a1ffc0; text-align: center; font: 12px Consolas, monospace;
+      text-shadow: 0 1px 2px #000, 0 0 3px #000;
+      pointer-events: none; z-index: 2; white-space: nowrap;
+    }
+    #nm-scale[data-light="true"] { color: #083d26; text-shadow: 0 0 3px #fff, 0 1px 1px #fff; }
+    #nm-scale-line {
+      box-sizing: border-box; height: 7px; margin: 2px 0 0 auto;
+      border: solid currentColor; border-width: 0 1px 2px;
+      box-shadow: 0 1px 1px #0008; position: relative;
+    }
+    .maplibregl-ctrl-attrib {
+      font-size: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #9ad1b3;
+    }
+    .maplibregl-ctrl-attrib a { color: #5ec8ff; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="nm-scale" hidden aria-label="Local map distance scale"><span id="nm-scale-label"></span><div id="nm-scale-line"></div></div>
+  <div id="diag" aria-hidden="true"></div>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="aircraft-pack/pack.js"></script>
+  <script src="aircraft-library.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

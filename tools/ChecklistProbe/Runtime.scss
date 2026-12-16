@@ -1,0 +1,5 @@
+// Original MFDConnect runtime stylesheet. The CHK view retains its existing inline layout.
+// Keep a harmless marker so fresh builds and assembly can distinguish this file from SDK sample styles.
+:root {
+    --mfdconnect-chk-styles: 1;
+}

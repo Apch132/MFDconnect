@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Views.Mfd.Shell.MfdShellFrameView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:MFDConnect.UI.Views.Mfd.Shell"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:overlays="using:MFDConnect.UI.Controls.Overlays"
+    mc:Ignorable="d"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch">
+
+    <!--
+      Permanent MFD shell (016.1 / 016.3A) — 768×768 useful zone.
+      Absolute black background. OSB strips collapse on HUD full-bleed.
+    -->
+    <Grid x:Name="RootGrid" Background="Black">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TopStripRow" Height="28" />
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="BottomStripRow" Height="40" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftStripCol" Width="76" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="RightStripCol" Width="84" />
+        </Grid.ColumnDefinitions>
+
+        <local:MfdOsbLabelStripView
+            x:Name="TopOsbStrip"
+            Grid.Row="0"
+            Grid.Column="0" Grid.ColumnSpan="3"
+            Edge="Top" />
+
+        <local:MfdOsbLabelStripView
+            x:Name="LeftOsbStrip"
+            Grid.Row="0" Grid.RowSpan="3"
+            Grid.Column="0"
+            Edge="Left" />
+
+        <Grid
+            x:Name="ContentZone"
+            Grid.Row="1"
+            Grid.Column="1"
+            Background="Black">
+            <ContentPresenter
+                x:Name="PageHost"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch" />
+
+            <StackPanel
+                x:Name="AlertHost"
+                Margin="8,4,8,0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Spacing="4"
+                IsHitTestVisible="False" />
+
+            <overlays:ModalOverlayHost
+                x:Name="OverlayHost"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                IsOpen="False" />
+        </Grid>
+
+        <local:MfdOsbLabelStripView
+            x:Name="RightOsbStrip"
+            Grid.Row="0" Grid.RowSpan="3"
+            Grid.Column="2"
+            Edge="Right" />
+
+        <local:MfdOsbLabelStripView
+            x:Name="BottomOsbStrip"
+            Grid.Row="2"
+            Grid.Column="0" Grid.ColumnSpan="3"
+            Edge="Bottom" />
+        <!-- Software display adjustments, above all page/OSB layers; no hardware writes. -->
+        <Border x:Name="ContrastVeil" Grid.RowSpan="3" Grid.ColumnSpan="3"
+                Canvas.ZIndex="100" Background="#FF808080" Opacity="0" IsHitTestVisible="False" />
+        <Border x:Name="DisplayDimmer" Grid.RowSpan="3" Grid.ColumnSpan="3"
+                Canvas.ZIndex="101" Background="Black" Opacity="0" IsHitTestVisible="False" />
+    </Grid>
+</UserControl>

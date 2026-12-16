@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Raw ingress + mapper are internal; Core Fake and future SimConnect adapter reuse them. UI must not. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="MFDConnect.Core" />
+    <InternalsVisibleTo Include="MFDConnect.Core.Tests" />
+    <InternalsVisibleTo Include="MFDConnect.SimConnect" />
+    <InternalsVisibleTo Include="MFDConnect.SimConnect.Tests" />
+  </ItemGroup>
+
+</Project>

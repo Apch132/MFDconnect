@@ -1,0 +1,43 @@
+# Windows installer
+
+## Installation and updates
+
+MFDConnect uses an unsigned NSIS x64 setup. Install or update from the official release when available. Close the Launcher and any active MFDConnect session first.
+
+- Windows x64 is required; the installer checks for build 17763 or newer. Use a supported Windows release.
+- The .NET and Windows App SDK runtimes are included. Visual C++ x64 and WebView2 Evergreen are checked separately and, if missing, offered for download from Microsoft. Internet access and administrator approval for Visual C++ may be required.
+- The program installs per user to `%LOCALAPPDATA%/Programs/MFDConnect`. No MSFS SDK installation is required on the target PC.
+- Repeat setup to repair the same version or install a newer version. Downgrades and unrecognized existing directories are rejected. The new payload is staged and verified before replacement.
+- Uninstall from Windows Settings. Application settings in `%LOCALAPPDATA%/MFDConnect`, MSFS Community packages and external runtimes are not removed. Unknown or modified files may be retained for inspection.
+- FPL and CHK Community installation/update is performed explicitly in Launcher Settings; checklist availability depends on the aircraft and synchronization is one-way.
+
+The reference PC has passed installation, same-version reinstallation and uninstall checks. Clean Windows, upgrades between distinct versions and failure rollback require additional qualification.
+
+## Build from source
+
+The build PC needs Windows x64, the .NET 10 SDK, Windows development tools and NSIS 3. First prepare and validate the combined FPL + CHK package using the [EFB bridge guide](../../docs/efb-bridge.md). Substitute the actual local bundle directory below.
+
+```powershell
+winget install --id NSIS.NSIS -e
+.\tools\Installer\Build-Public.ps1 -EfbBundle 'C:\path\to\verified-efb-bundle'
+```
+
+Skip the NSIS installation command if already installed. An explicit compiler path can be supplied with `-MakeNsis`. The build uses a fresh isolated Release directory and preserves the complete WinUI resource tree.
+
+Outputs: `artifacts/InstallerPublic/<timestamp>/MFDConnect-<version>-x64-Setup.exe`, `release-audit.json`, `payload-inventory.csv`, `SHA256SUMS.txt` and dependency evidence. No automatic upload, signing or license clearance occurs. The audit field `RedistributionCleared` remains false.
+
+## Prerequisites and recovery
+
+VC++ v14.51 is a conservative build-tool baseline, not a measured minimum across every third-party DLL. Downloads use Microsoft endpoints and are verified using Authenticode. Return codes and installed registry versions are rechecked; a required reboot stops setup before application files change. If offline, install the official prerequisites manually before setup.
+
+The installation manifest records owned files and SHA-256 hashes. Setup stages beside the installed directory, verifies hashes, temporarily renames the old directory, moves the new one into place and attempts to restore the previous installation if the commit fails. No blanket recursive deletion is used. Inspect any retained recovery or interrupted staging directory before retrying. The older local preview installs separately and can be uninstalled independently.
+
+## Dependency and release audit
+
+Run `Audit-Payload.ps1 -BuildDirectory <timestamp-directory>` to inspect the exact output. The build inventories the resolved NuGet graph, package licenses/notices and binary hashes, and rejects unresolved binary provenance in the public-format candidate. Identification is not a license grant. Retain the applicable third-party license texts, review the final payload, and resolve outstanding redistribution conditions before release.
+
+Test clean Windows, missing prerequisites, offline/cancel/UAC/reboot paths, all three Launcher presentations, the EFB bridge, a real version upgrade, rejected downgrade, running-instance refusal and failure rollback. Verify settings and Community preservation.
+
+The optional local-only `Build-Preview.ps1 -AcknowledgePrivatePreview` remains available for development; do not redistribute its outputs.
+
+References: [NSIS](https://nsis.sourceforge.io/License), [Windows App SDK self-contained deployment](https://learn.microsoft.com/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps), [Visual C++](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/), [WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution), [third-party notices](../../THIRD-PARTY-NOTICES.md).

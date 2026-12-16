@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'">
+<style>
+body { background:#15191c; color:#baddc3; margin:0; display:grid; height:100vh; place-items:center; font:14px system-ui }
+img { height:82vh; max-width:100%; filter:brightness(0) invert(1) }
+</style>
+<img alt="Aircraft" hidden><span>Helicopter · built-in</span>
+<script src="aircraft-pack/pack.js"></script>
+<script src="aircraft-library.js"></script>
+<script>
+function showIcon(identity,id) {
+    const auto=MfdAircraftIcons.resolve(identity), chosen=MfdAircraftIcons.select(identity,id);
+    const img=document.querySelector("img");
+    img.hidden=!chosen.src;
+    document.querySelector("span").hidden=!!chosen.src;
+    if(chosen.src) img.src=chosen.src;
+    return [auto.id,chosen.id];
+}
+</script>

@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MFDConnect.UI.Views.Launcher.Pages.LauncherSettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:hw="using:MFDConnect.Shared.Models.Hardware"
+    xmlns:vm="using:MFDConnect.UI.ViewModels.Launcher"
+    d:DataContext="{d:DesignInstance Type=vm:HardwarePageViewModel}"
+    Background="Transparent"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <!-- 015.8 — product cards: name · state · association · action · HID secondary -->
+    <ScrollViewer Style="{StaticResource MfdScrollViewerStyle}">
+        <StackPanel Style="{StaticResource LauncherPageStackStyle}">
+            <Grid x:Name="Appearance" ColumnSpacing="10">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="SkinTitle" Text="LAUNCHER APPEARANCE" CharacterSpacing="120" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CurrentAppearance" Grid.Column="1" Foreground="#BDD6CF" FontSize="13"/>
+            </Grid>
+            <Grid ColumnSpacing="12" RowSpacing="8" x:Name="Choices">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Button Grid.Column="0" x:Name="MfdChoice" Click="Mfd_Click" BorderThickness="2" Padding="6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="#0C1418" CornerRadius="5">
+                    <StackPanel Spacing="6">
+                        <Viewbox x:Name="MfdPreview" Stretch="Uniform" MaxHeight="338" IsHitTestVisible="False"/>
+                        <TextBlock Text="01    MFD" FontFamily="Consolas" Foreground="#84E4B2" CharacterSpacing="85"/>
+                        <TextBlock Text="Station bus  /  Peripheral keys" FontSize="13" Foreground="#B7C7CA" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" x:Name="TabletChoice" Click="Tablet_Click" BorderThickness="2" Padding="6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="#0C1418" CornerRadius="5">
+                    <StackPanel Spacing="6">
+                        <Viewbox x:Name="TabletPreview" Stretch="Uniform" MaxHeight="338" IsHitTestVisible="False"/>
+                        <TextBlock Text="02    TACTICAL KNEEBOARD" FontFamily="Consolas" Foreground="#EFC078" CharacterSpacing="85"/>
+                        <TextBlock Text="Flight brief  /  Touch index" FontSize="13" Foreground="#B7C7CA" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" x:Name="ClassicChoice" Click="Classic_Click" BorderThickness="2" Padding="6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="#171B22" CornerRadius="8">
+                    <StackPanel Spacing="6">
+                        <Viewbox x:Name="ClassicPreview" Stretch="Uniform" MaxHeight="338" IsHitTestVisible="False"/>
+                        <TextBlock Text="03    CLASSIC" FontFamily="Segoe UI Variable" Foreground="#85B2FF"/>
+                        <TextBlock Text="Conventional Windows interface" FontSize="13" Foreground="#A7B3C4" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid ColumnSpacing="12" RowSpacing="10">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Expander x:Name="Symbols" VerticalAlignment="Top" Header="MAP   /   Aircraft symbols" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+            <Border Style="{StaticResource LauncherSectionBorderStyle}">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="Target MFD" />
+                    <ComboBox
+                        Style="{StaticResource MfdComboBoxStyle}"
+                        MinWidth="{StaticResource LauncherComboMinWidth}"
+                        DisplayMemberPath="DisplayName"
+                        ItemsSource="{x:Bind ViewModel.Instances, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedInstance, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource LauncherSectionBorderStyle}">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="MAP · Aircraft symbols" />
+                    <Button Style="{StaticResource MfdButtonStyle}" Content="Load / refresh selected MFD" Click="LoadIcons_Click" />
+                    <TextBlock x:Name="IconStatus" TextWrapping="Wrap" />
+                    <StackPanel x:Name="IconEditor" Visibility="Collapsed" Spacing="8">
+                        <ComboBox x:Name="IconChoices" Style="{StaticResource MfdComboBoxStyle}" Header="Own aircraft"
+                                  HorizontalAlignment="Stretch" SelectionChanged="IconChoices_SelectionChanged" />
+                        <Border Background="#CEDCD7" CornerRadius="6" Padding="8"><Image x:Name="IconPreview" Height="82" Stretch="Uniform"/></Border>
+                        <TextBlock x:Name="IconResolution" TextWrapping="Wrap" />
+                        <NumberBox Header="Ownship (%)" x:Name="OwnSize" Minimum="50" Maximum="200" SpinButtonPlacementMode="Compact" SmallChange="5" />
+                        <NumberBox Header="Traffic (%)" x:Name="TrafficSize" Minimum="50" Maximum="200" SpinButtonPlacementMode="Compact" SmallChange="5" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="SaveIcons" Style="{StaticResource MfdButtonStyle}" Content="Save" Click="SaveIcons_Click" />
+                            <Button x:Name="ResetIcon" Style="{StaticResource MfdButtonStyle}" Content="Restore auto" Click="SaveIcons_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="Community" VerticalAlignment="Top" Header="MSFS 2024   /   Community · FPL + CHK" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <Border Style="{StaticResource LauncherSectionBorderStyle}">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="MSFS 2024 Integration · EFB Bridge" />
+                    <TextBlock TextWrapping="Wrap" Text="MSFS integration for MAP flight plans and native checklists. Close MSFS before installation, update or removal." />
+                    <RadioButton x:Name="StoreChoice" GroupName="EfbPlatform" Content="Xbox / Microsoft Store / Game Pass PC" Click="Platform_Click" />
+                    <RadioButton x:Name="SteamChoice" GroupName="EfbPlatform" Content="Steam" Click="Platform_Click" />
+                    <RadioButton x:Name="CustomChoice" GroupName="EfbPlatform" Content="Custom installation" Click="Platform_Click" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CommunityPath" Header="Community folder" IsReadOnly="True" TextChanged="Community_Edited" LostFocus="Community_Commit" />
+                        <Button Grid.Column="1" x:Name="BrowseCommunity" Content="Browse" VerticalAlignment="Bottom" Click="BrowseCommunity_Click" />
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource LauncherMutedTextStyle}" Text="DevMode → Tools → Virtual File System → Open Community 2024 Folder. Select Community manually only if it is your active folder." />
+                    <InfoBar x:Name="BridgeNotification" IsOpen="False" IsClosable="True" />
+                    <TextBlock x:Name="BridgeDisk" TextWrapping="Wrap" />
+                    <TextBlock x:Name="BridgeLive" TextWrapping="Wrap" />
+                    <TextBlock x:Name="BridgeChecklist" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button x:Name="InspectBridge" Content="Refresh" Click="Bridge_Click" />
+                        <Button x:Name="InstallBridge" Content="Install" IsEnabled="False" Click="Bridge_Click" />
+                        <Button x:Name="UpdateBridge" Content="Update" IsEnabled="False" Click="Bridge_Click" />
+                        <Button x:Name="RemoveBridge" Content="Uninstall" IsEnabled="False" Click="Bridge_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            </Expander>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

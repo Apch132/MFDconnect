@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MFDConnect.UI/ViewModels/Launcher/LauncherPreferences.cs" Link="LauncherPreferences.cs" />
+    <Compile Include="../../src/MFDConnect.UI/Views/Launcher/SymbolCatalog.cs" Link="SymbolCatalog.cs" />
+    <Compile Include="../../src/MFDConnect.UI/Views/Launcher/SessionInterlock.cs" Link="SessionInterlock.cs" />
+  </ItemGroup>
+</Project>

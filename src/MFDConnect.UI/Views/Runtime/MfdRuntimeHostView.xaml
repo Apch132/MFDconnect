@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MFDConnect.UI.Views.Runtime.MfdRuntimeHostView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    HorizontalContentAlignment="Stretch"
+    VerticalContentAlignment="Stretch">
+
+    <!--
+      Final MFD physical frame (016.1): useful zone 768×768 @ y=256 only.
+      No developer chrome, status footer, version, or diagnostic body.
+    -->
+    <Grid x:Name="RootGrid" Background="Black">
+        <Border
+            x:Name="VisibleViewport"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Background="Black">
+            <Border x:Name="SafeInsetBorder" Padding="0" Background="Black">
+                <ContentControl
+                    x:Name="WorkspaceHost"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" />
+            </Border>
+        </Border>
+
+        <!-- Diagnostic test pattern (Launcher-toggleable only — never product default). -->
+        <Canvas x:Name="MireLayer" Visibility="Collapsed" IsHitTestVisible="False">
+            <Rectangle
+                x:Name="MirePhysical"
+                Stroke="{StaticResource MfdCautionBrush}"
+                StrokeThickness="2"
+                Fill="Transparent" />
+            <Rectangle
+                x:Name="MireHidden"
+                Stroke="{StaticResource MfdInkMutedBrush}"
+                StrokeThickness="1"
+                StrokeDashArray="4,2"
+                Fill="Transparent" />
+            <Rectangle
+                x:Name="MireViewport"
+                Stroke="{StaticResource MfdPhosphorBrush}"
+                StrokeThickness="2"
+                Fill="Transparent" />
+            <Rectangle
+                x:Name="MireSafe"
+                Stroke="{StaticResource MfdDevBadgeBrush}"
+                StrokeThickness="1"
+                StrokeDashArray="2,2"
+                Fill="Transparent" />
+            <TextBlock
+                x:Name="MireLabel"
+                FontFamily="Consolas"
+                FontSize="12"
+                Foreground="{StaticResource MfdCautionBrush}"
+                Canvas.Left="8"
+                Canvas.Top="8" />
+        </Canvas>
+    </Grid>
+</UserControl>
