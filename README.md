@@ -62,7 +62,7 @@ Current build: **1.0.0**
 
 Windows x64 and Microsoft Flight Simulator 2024 are required for normal simulator use. The installer includes .NET and Windows App SDK runtimes and checks Visual C++ x64 and WebView2 Evergreen prerequisites. Internet access is needed for map resources and missing prerequisite downloads.
 
-1. Download the Windows setup from [GitHub Releases](https://github.com/Apch132/MFDconnect/releases) when a release is available.
+1. The [v1.0.0 release](https://github.com/Apch132/MFDconnect/releases/tag/v1.0.0) is available for download.
 2. Run setup and start MFDConnect.
 3. Associate the physical hardware and D1 in the Launcher, configure Layout / Key Bindings, then start the MFD session.
 4. For FPL and CHK, install the optional Community bridge from Launcher Settings with MSFS closed, then restart the simulator.
