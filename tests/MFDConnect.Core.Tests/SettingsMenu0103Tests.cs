@@ -12,7 +12,7 @@ public sealed class SettingsMenu0103Tests
     [Fact]
     public void ProductInfo_Is_0_10_3()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

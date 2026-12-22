@@ -15,7 +15,7 @@ public sealed class EngineRenderer01671BTests
     [Fact]
     public void ProductInfo_Is_0_16_7_3()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -214,9 +214,12 @@ public sealed class EngineRenderer01671BTests
         Assert.DoesNotContain(">R6<", xaml, StringComparison.Ordinal);
 
         // Page is only a host: the four measured layouts are composed in code.
+        // V2 selects the MIL or CIV canvas from the same family without changing ENGINE chrome.
         Assert.Contains("LayoutHost", xaml, StringComparison.Ordinal);
         var code = File.ReadAllText(SourcePath("src", "MFDConnect.UI", "Views", "Mfd", "Pages", "EnginePage.xaml.cs"));
-        Assert.Contains("new EngineCanvas(family)", code, StringComparison.Ordinal);
+        Assert.Contains("bool civil = _civil?.Civil == true;", code, StringComparison.Ordinal);
+        Assert.Contains("if (_activeLayout?.Family == family && _civilLayout == civil) return;", code, StringComparison.Ordinal);
+        Assert.Contains("new EngineCanvas(family, civil)", code, StringComparison.Ordinal);
         var assets = SourcePath("src", "MFDConnect.UI", "Assets", "Engine");
         foreach (var stem in new[] { "jet", "prop" })
             for (int i=0; i<8; i++) Assert.True(File.Exists(Path.Combine(assets, $"{stem}{i}.jpg")));

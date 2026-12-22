@@ -26,7 +26,7 @@ public sealed class CompositionRootTests
     public void ProductInfo_ExposesBootstrapIdentity()
     {
         Assert.Equal("MFDConnect", ProductInfo.Name);
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
         Assert.False(string.IsNullOrWhiteSpace(ProductInfo.BootstrapStatus));
     }
 }

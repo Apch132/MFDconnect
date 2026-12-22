@@ -2,7 +2,11 @@
 
 ## Usage
 
-The Launcher displays the active profile and its validation status. Click one of the 36 button caps on the [shared bezel](osb-layout.md). The menu shows the HID, context and current flag. Search appears when there are more than seven choices. A choice already assigned elsewhere indicates the HID that will be freed.
+The Launcher displays the active profile and its validation status. On Key Bindings, choose **MIL** or **CIV** before editing. The two environments keep independent OSB assignments in the same profile. Click one of the 36 button caps on the [shared bezel](osb-layout.md). The menu shows the HID, context and current flag. Search appears when there are more than seven choices. A choice already assigned elsewhere indicates the HID that will be freed.
+
+Civil HOME defaults, which the profile can override, are MAP, FPL, NRST, RADIO, AP, ENG, SYS, CHK, RDR, PiP, SVS, RNG − and RNG +. Civil SYS opens ELEC, HYD, GEAR and FUEL. Civil ENG opens FUEL and PERF. Civil FPL offers PREV, NEXT, MAP, PROC and NRST. Direct-to and activate-leg stay unavailable. Civil NEAREST offers PREV, NEXT, TUNE, MAP, RADIO, FPL and direct-to; direct-to stays unavailable. TUNE writes COM1 standby when a valid tower frequency is available.
+
+A 1.0.0 profile remains readable. Existing military assignments are kept. Civil assignments are stored beside them and are ignored by 1.0.0. Restore defaults keeps saved civil assignments.
 
 - From HOME, select a module. The assignment is saved and the preview opens its configuration.
 - Within a module, select an action to stay at the same level or a destination marked › to descend. Open visits an existing destination without reassigning it. Remove assignment clears the button in this context.

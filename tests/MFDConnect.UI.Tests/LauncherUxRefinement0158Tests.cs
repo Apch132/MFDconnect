@@ -24,7 +24,7 @@ public sealed class LauncherUxRefinement0158Tests
     [Fact]
     public void ProductInfo_Is_0_15_9()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

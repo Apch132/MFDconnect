@@ -49,7 +49,7 @@ internal sealed class EngineCanvas : Canvas
         m.Value?.ToString(m.Digits switch { 1 => "F1", 2 => "F2", _ => "F0" }, CultureInfo.InvariantCulture) ?? "N/A";
     private static double Ratio(EngineMeter m) => Math.Clamp((m.Value ?? 0) / m.Scale, 0, 1);
 
-    internal EngineCanvas(PropulsionFamily family)
+    internal EngineCanvas(PropulsionFamily family, bool civil = false)
     {
         Width = Height = 768;
         Family = family;
@@ -62,7 +62,8 @@ internal sealed class EngineCanvas : Canvas
         K.Stroke(this, 81, 81, 687, 81, K.NavDim, 1);
         Children.Add(_main);
         Children.Add(_sys);
-        _mechanism = new EngineMechanism(_main, family);
+        _mechanism = new EngineMechanism(_main, family, civil);
+        if (civil) Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 8, 24, 40));
         for (int i = 0; i < 4; i++)
         {
             _dials[i] = new Dial(_main, 151 + 155 * i);
@@ -217,3 +218,4 @@ internal sealed class EngineCanvas : Canvas
         }
     }
 }
+

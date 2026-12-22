@@ -27,7 +27,7 @@ public sealed class LauncherUiChrome0151Tests
     [Fact]
     public void ProductInfo_Is_Current_015_Line()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

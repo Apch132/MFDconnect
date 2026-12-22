@@ -19,11 +19,15 @@ public sealed partial class MfdOsbLabelStripView : UserControl
     private BuilderOsbEdge _edge = BuilderOsbEdge.Left;
     private bool _built;
     private bool _readableOverlay;
+    private CivilOsbPresentation? _civilPresentation;
+    private readonly Border[] _civilHosts = new Border[SlotCount];
+    private readonly TextBlock[] _civilLabels = new TextBlock[SlotCount];
 
     public MfdOsbLabelStripView()
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        CivilCanvas.SizeChanged += (_, _) => LayoutCivilSlots();
     }
 
     public static readonly DependencyProperty EdgeProperty =
@@ -42,6 +46,8 @@ public sealed partial class MfdOsbLabelStripView : UserControl
     /// <summary>Applies projected OSB slots for this edge. Empty/missing indices clear the label.</summary>
     public void ApplySlots(IReadOnlyList<BuilderRuntimeOsbView> slots)
     {
+        CivilCanvas.Visibility = Visibility.Collapsed;
+        SlotsGrid.Visibility = Visibility.Visible;
         EnsureBuilt();
         ArgumentNullException.ThrowIfNull(slots);
 
@@ -82,6 +88,64 @@ public sealed partial class MfdOsbLabelStripView : UserControl
             _labels[i].Text = text ?? string.Empty;
             _labels[i].Opacity = string.IsNullOrEmpty(text) ? 0 : 1;
             _labels[i].Foreground = available[index] ? activeBrush : mutedBrush;
+        }
+    }
+
+    // CIV uses an independent presentation on the same physical axes. The MIL
+    // tracks and brushes below remain untouched, including on a mode switch.
+    internal void ApplyCivilSlots(IReadOnlyList<BuilderRuntimeOsbView> slots,
+        Func<BuilderRuntimeOsbView,(bool Available,bool Selected)> stateFor)
+    {
+        SlotsGrid.Visibility = Visibility.Collapsed;
+        CivilCanvas.Visibility = Visibility.Visible;
+        _civilPresentation ??= new CivilOsbPresentation();
+        for (int i=0; i<SlotCount; i++)
+        {
+            if (_civilHosts[i] is null)
+            {
+                var (host,label)=CivilOsbPresentation.Create();
+                _civilHosts[i]=host;
+                _civilLabels[i]=label;
+                CivilCanvas.Children.Add(host);
+            }
+            var slot=slots.LastOrDefault(s=>s.Edge==_edge && s.Index==i+1);
+            var text=slot is { IsVisible:true }
+                ? (string.IsNullOrWhiteSpace(slot.ActionLabel) ? slot.Title : slot.ActionLabel!)
+                : string.Empty;
+            _civilLabels[i].Text=text.Trim().ToUpperInvariant();
+            _civilHosts[i].Visibility=string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
+            if (slot is null || _civilHosts[i].Visibility!=Visibility.Visible) continue;
+            var state=stateFor(slot);
+            _civilPresentation.Apply(_civilHosts[i],_civilLabels[i],
+                slot.IsEnabled && slot.IsAvailable && state.Available,state.Selected);
+        }
+        LayoutCivilSlots();
+    }
+
+    private void LayoutCivilSlots()
+    {
+        if (CivilCanvas.Visibility!=Visibility.Visible || CivilCanvas.ActualWidth<=0 || CivilCanvas.ActualHeight<=0)
+            return;
+        bool horizontal=_edge is BuilderOsbEdge.Top or BuilderOsbEdge.Bottom;
+        var axes=Enumerable.Range(0,SlotCount)
+            .Where(i=>_civilHosts[i]?.Visibility==Visibility.Visible)
+            .Select(i=>(Index:i,Axis:MfdBezelGeometry.At(_edge,i+1).Axis)).ToArray();
+        foreach (var item in axes)
+        {
+            var host=_civilHosts[item.Index];
+            double gap=axes.Where(a=>a.Index!=item.Index)
+                .Select(a=>Math.Abs(a.Axis-item.Axis)).DefaultIfEmpty(double.PositiveInfinity).Min();
+            var scale=(horizontal ? CivilCanvas.ActualWidth : CivilCanvas.ActualHeight)/MfdBezelGeometry.Pixels;
+            var size=CivilOsbPresentation.Size(horizontal,gap*scale);
+            host.Width=size.Width;
+            host.Height=size.Height;
+            // Keep each physical axis even when the owner assigns adjacent interleaved keys.
+            double centerX=horizontal ? item.Axis*CivilCanvas.ActualWidth/MfdBezelGeometry.Pixels
+                : _edge==BuilderOsbEdge.Left ? 34 : CivilCanvas.ActualWidth-34;
+            double centerY=!horizontal ? item.Axis*CivilCanvas.ActualHeight/MfdBezelGeometry.Pixels
+                : _edge==BuilderOsbEdge.Top ? 15 : CivilCanvas.ActualHeight-16;
+            Canvas.SetLeft(host,centerX-size.Width/2);
+            Canvas.SetTop(host,centerY-size.Height/2);
         }
     }
 

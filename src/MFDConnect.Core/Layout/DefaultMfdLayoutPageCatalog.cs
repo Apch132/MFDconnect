@@ -71,7 +71,8 @@ public sealed class DefaultMfdLayoutPageCatalog : IMfdLayoutPageCatalog
     {
         var pages = new List<MfdLayoutPageCatalogEntry>
         {
-            Page("page.hud", "HUD", "HUD", MfdNavigationFunctionIds.PageHud, MfdPageKey.Hud, 1),
+            Page("page.hud", "HUD", "HUD", MfdNavigationFunctionIds.PageHud, MfdPageKey.Hud, 1,
+                Fn(MfdNavigationFunctionIds.HudFlir, "FLIR")),
             Page("page.engine", "ENGINE", "ENG", MfdNavigationFunctionIds.PageEngine, MfdPageKey.Engine, 2,
                 Fn(MfdNavigationFunctionIds.Engine1, "ENG1"),
                 Fn(MfdNavigationFunctionIds.Engine2, "ENG2"),

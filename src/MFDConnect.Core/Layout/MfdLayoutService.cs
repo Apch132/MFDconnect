@@ -482,6 +482,9 @@ public sealed class MfdLayoutService : IMfdLayoutService
             cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
+    internal Task<MfdLayoutResult> SaveCivilAsync(IReadOnlyDictionary<string,string> metadata) =>
+        CommitLayoutAsync(Current with { Metadata = metadata }, message: "Civil layout applied.");
+
     public Task<MfdLayoutResult> ApplyAsync(CancellationToken cancellationToken = default)
     {
         MfdLayoutDefinition current;
@@ -498,6 +501,13 @@ public sealed class MfdLayoutService : IMfdLayoutService
 
     public async Task<MfdLayoutResult> ResetToDefaultAsync(CancellationToken cancellationToken = default)
     {
+        var civil = Current.EffectiveMetadata.Where(x => x.Key.StartsWith("civil.", StringComparison.Ordinal)).ToArray();
+        if (civil.Length > 0)
+        {
+            var defaults = DefaultMfdLayoutDefinitionFactory.Create();
+            return await CommitLayoutAsync(defaults with { Metadata = defaults.EffectiveMetadata.Concat(civil)
+                .ToDictionary(x => x.Key,x => x.Value) }, cancellationToken:cancellationToken).ConfigureAwait(false);
+        }
         var reset = await _persistence.ResetAsync(cancellationToken).ConfigureAwait(false);
         if (!reset.Succeeded || reset.Definition is null)
         {

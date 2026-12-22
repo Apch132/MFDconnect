@@ -1,3 +1,4 @@
+using Windows.ApplicationModel.DataTransfer;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using MFDConnect.Shared.Models.Layout;
@@ -18,6 +19,18 @@ public sealed partial class VirtualMfdView : UserControl
 {
     private readonly Dictionary<int, (Button Target, TextBlock Flag)> _views = new();
     private MfdLayoutViewModel? _model;
+
+    private (int Hid, string Function, object Location)? _drag;
+
+    private bool CanMove(int hid)
+    {
+        if (_drag is not { } drag || drag.Hid == hid || _model?.Editor is not { IsBusy: false } editor ||
+            !ReferenceEquals(editor.Location, drag.Location)) return false;
+        var menus = editor.Menus();
+        return menus.TryGetValue(drag.Hid, out var from) && from.Current?.Function == drag.Function &&
+            menus.TryGetValue(hid, out var to) && !to.Reserved &&
+            to.Choices.Any(choice => choice.Function == drag.Function);
+    }
 
     public VirtualMfdView()
     {
@@ -42,6 +55,36 @@ public sealed partial class VirtualMfdView : UserControl
                 MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), BorderThickness = new Thickness(1)
             };
             target.Click += (_, _) => ShowMenu(target, b.Hid);
+            target.CanDrag = target.AllowDrop = true;
+            target.DragStarting += (_, args) =>
+            {
+                _drag = null;
+                if (_model?.Editor is not { IsBusy: false } editor ||
+                    !editor.Menus().TryGetValue(b.Hid, out var source) || source.Reserved ||
+                    source.Current is not { } action)
+                {
+                    args.Cancel = true;
+                    return;
+                }
+                _drag = (b.Hid, action.Function, editor.Location);
+                args.Data.RequestedOperation = DataPackageOperation.Move;
+                args.Data.SetText(action.Label);
+            };
+            target.DragOver += (_, args) =>
+            {
+                args.AcceptedOperation = CanMove(b.Hid) ? DataPackageOperation.Move : DataPackageOperation.None;
+                args.Handled = true;
+            };
+            target.Drop += async (_, args) =>
+            {
+                args.Handled = true;
+                if (_drag is { } drag && CanMove(b.Hid))
+                {
+                    _drag = null;
+                    await _model!.Editor.AssignAsync(b.Hid, drag.Function);
+                }
+            };
+            target.DropCompleted += (_, _) => _drag = null;
             Place(target, b.Cap);
             Face.Children.Add(target);
 
@@ -174,3 +217,4 @@ public sealed partial class VirtualMfdView : UserControl
         flyout.ShowAt(anchor);
     }
 }
+

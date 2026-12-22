@@ -225,6 +225,30 @@ public sealed class MfdOsbNavigationBridge : IKeymapRuntimeInputBridge, IDisposa
                 return;
         }
 
+        // The maintained selector is reserved. Neutral/invalid reports never reach Keymap.
+        if (inputEvent is SwitchPositionChangedEvent selector
+            && selector.ControlId == CarrierAceControlIds.SideSwitch)
+        {
+            if (CanDispatchRuntime() && ResolveInstanceId(selector.DeviceId) is { } id)
+                CivilSettings.Current.Observe(id, selector.Position,
+                    selector.Source.EndsWith(":baseline", StringComparison.Ordinal), _registry);
+
+            // Reserved selector stays observe-only: diagnostics keep the unbound-switch
+            // contract, and Keymap never receives the side switch.
+            if (_physicalAdapter.TryNormalize(inputEvent, out var reserved))
+            {
+                _diagnostics.RecordInput(
+                    reserved.PhysicalInputId.Value,
+                    reserved.InputKind.ToString(),
+                    FormatInputValue(reserved),
+                    reserved.TimestampUtc);
+                _diagnostics.SetHidConnected(true);
+                _diagnostics.RecordDispatch(KeymapDispatchStatus.ObservedOnly);
+            }
+
+            return;
+        }
+
         if (!_physicalAdapter.TryNormalize(inputEvent, out var normalized))
         {
             if (!string.IsNullOrWhiteSpace(inputEvent.ControlId))
@@ -294,7 +318,8 @@ public sealed class MfdOsbNavigationBridge : IKeymapRuntimeInputBridge, IDisposa
         }
 
         // Re-resolve with Runtime page context when navigation is available.
-        var pageId = ResolveActivePageId(navigation) ?? pageHint;
+        var civil = navigation is ICivilEndpoint { Civil:true };
+        var pageId = civil ? MfdOsbRoutes.CivilId(navigation.CurrentPage) : ResolveActivePageId(navigation) ?? pageHint;
         var subPageId = MfdOsbRoutes.Scope(navigation.CurrentPage, navigation.ContextualActions.OsbContextId,
             pageId == pageHint ? subPageHint : null);
         if (!string.Equals(pageId, pageHint, StringComparison.Ordinal)
@@ -311,6 +336,7 @@ public sealed class MfdOsbNavigationBridge : IKeymapRuntimeInputBridge, IDisposa
             case KeymapResolutionStatus.Fallback:
             {
                 var functionId = resolution.FunctionId!;
+                if (civil && functionId == MfdOsbRoutes.EmptyFunction) return;
                 if (!TryAuthorizeOrRemapFunction(
                         navigation,
                         normalized.PhysicalInputId,
@@ -491,6 +517,9 @@ public sealed class MfdOsbNavigationBridge : IKeymapRuntimeInputBridge, IDisposa
         }
 
         var actions = navigation.ContextualActions.ActiveActions;
+        if (navigation is ICivilEndpoint { Civil:true })
+            surface = MfdOsbRoutes.CivilSurface(_builderCatalog,navigation.CurrentPage,
+                MfdOsbRoutes.Scope(navigation.CurrentPage,navigation.ContextualActions.OsbContextId,null));
         var menu = MfdOsbRoutes.OverlayContextualLabels(surface, actions);
         var projected = MfdOsbRoutes.Project(menu, _builderCatalog,
             id => _keymapCatalog.Resolve(id, menu.PageId, MfdOsbRoutes.Scope(menu.RuntimePageKey,
@@ -538,6 +567,16 @@ public sealed class MfdOsbNavigationBridge : IKeymapRuntimeInputBridge, IDisposa
         {
             try
             {
+                if (functionId.StartsWith(MfdOsbRoutes.CivilPrefix, StringComparison.Ordinal))
+                {
+                    if (navigation is ICivilEndpoint { Civil:true } &&
+                        MfdOsbRoutes.CivilChoices(navigation.CurrentPage).FirstOrDefault(c => c.Function == functionId) is { } option)
+                    {
+                        if (option.Target is { } target) navigation.Navigate(target);
+                        else navigation.InvokePageAction(functionId);
+                    }
+                    return;
+                }
                 // Explicit MAP functions are logical commands. Builder page-action tokens
                 // represent contextual slots and are interpreted only by the local route.
                 if (explicitBinding && navigation.CurrentPage == MfdPageKey.Map

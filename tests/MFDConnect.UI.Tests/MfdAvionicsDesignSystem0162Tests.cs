@@ -13,7 +13,7 @@ public sealed class MfdAvionicsDesignSystem0162Tests
     [Fact]
     public void ProductInfo_Is_0_16_2()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -165,10 +165,10 @@ public sealed class MfdAvionicsDesignSystem0162Tests
         var root = FindRepoRoot();
         Assert.True(File.Exists(Path.Combine(root, "docs", "Doctrine", "avionics-design-system.md")));
         var doc = File.ReadAllText(Path.Combine(root, "docs", "README.md"));
-        Assert.Contains("1.0.0", doc, StringComparison.Ordinal);
+        Assert.Contains("2.0.0", doc, StringComparison.Ordinal);
         Assert.Contains("Doctrine/avionics-design-system.md", doc, StringComparison.Ordinal);
         Assert.Contains("separate avionics and launcher tokens", doc, StringComparison.Ordinal);
-        Assert.Contains("1.0.0", File.ReadAllText(Path.Combine(root, "README.md")), StringComparison.Ordinal);
+        Assert.Contains("2.0.0", File.ReadAllText(Path.Combine(root, "README.md")), StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

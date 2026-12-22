@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MFDConnect.Shared/MFDConnect.Shared.csproj" />
+    <Compile Include="../../src/MFDConnect.UI/Controls/Avionics/Systems/Fluid*.cs" Link="Renderer/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/MFDConnect.UI/Assets/Fluids/Fittings.bgra.gz" LogicalName="MFDConnect.Fluids.Fittings" />
+  </ItemGroup>
+</Project>

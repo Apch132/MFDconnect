@@ -15,7 +15,7 @@ public sealed class MfdShell0161Tests
     [Fact]
     public void ProductInfo_Is_0_16_1()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -100,10 +100,10 @@ public sealed class MfdShell0161Tests
     {
         var root = FindRepoRoot();
         var doc = File.ReadAllText(Path.Combine(root, "docs", "README.md"));
-        Assert.Contains("1.0.0", doc, StringComparison.Ordinal);
+        Assert.Contains("2.0.0", doc, StringComparison.Ordinal);
         Assert.Contains("768 × 768", doc, StringComparison.Ordinal);
         Assert.Contains("768 × 1024", doc, StringComparison.Ordinal);
-        Assert.Contains("1.0.0", File.ReadAllText(Path.Combine(root, "README.md")), StringComparison.Ordinal);
+        Assert.Contains("2.0.0", File.ReadAllText(Path.Combine(root, "README.md")), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Globalization;
+using MFDConnect.UI.ViewModels.Mfd;
 using MFDConnect.Shared.Presentation.Hud;
 using Microsoft.UI;
 using Microsoft.UI.Text;
@@ -27,9 +28,9 @@ public sealed partial class HudSymbologyView : UserControl
             typeof(HudSymbologyView),
             new PropertyMetadata(HudSymbologyModel.Empty, OnModelChanged));
 
-    private static readonly SolidColorBrush Phosphor = new(Color.FromArgb(255, 0x3E, 0xC4, 0x78));
-    private static readonly SolidColorBrush PhosphorDim = new(Color.FromArgb(255, 0x2A, 0x8F, 0x56));
-    private static readonly SolidColorBrush Nav = new(Color.FromArgb(255, 0x3D, 0xB8, 0xC9));
+    private readonly SolidColorBrush Phosphor = new(Color.FromArgb(255, 0x3E, 0xC4, 0x78));
+    private readonly SolidColorBrush PhosphorDim = new(Color.FromArgb(255, 0x2A, 0x8F, 0x56));
+    private readonly SolidColorBrush Nav = new(Color.FromArgb(255, 0x3D, 0xB8, 0xC9));
     private static readonly SolidColorBrush Caution = new(Color.FromArgb(255, 0xC9, 0xA2, 0x27));
     private static readonly SolidColorBrush Black = new(Colors.Black);
 
@@ -153,7 +154,7 @@ public sealed partial class HudSymbologyView : UserControl
         _cy = height / 2;
 
         RootCanvas.Children.Clear();
-        RootCanvas.Background = Black;
+        RootCanvas.Background = _mode == HudFlirMode.Off ? Black : null;
         _hdgTicks.Clear();
         _hdgLabels.Clear();
         _iasTicks.Clear();

@@ -5,10 +5,12 @@ namespace MFDConnect.UI.Views.Launcher.Pages;
 
 public sealed partial class AboutPage : Page
 {
-    public AboutPage(AboutPageViewModel viewModel, LauncherPreferences preferences)
+    public AboutPage(AboutPageViewModel viewModel, LauncherPreferences preferences, MFDConnect.Shared.Contracts.ISoftwareUpdateService? updates = null)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _updates = updates;
         InitializeComponent();
+        if (_updates != null) UpdateStatus.Text = _updates.Snapshot.Detail;
         Product.Source = Equipment.Part("unit.png");
         void LayoutPlate()
         {
@@ -25,4 +27,19 @@ public sealed partial class AboutPage : Page
     }
 
     public AboutPageViewModel ViewModel { get; }
+    private readonly MFDConnect.Shared.Contracts.ISoftwareUpdateService? _updates;
+
+    private async void CheckUpdates_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (_updates == null) return;
+        CheckUpdates.IsEnabled = false;
+        try
+        {
+            await _updates.CheckAsync(true);
+            UpdateStatus.Text = _updates.Snapshot.Detail;
+            if (_updates.Snapshot.Lamp == MFDConnect.Shared.Updates.UpdateLampState.UpdateAvailable)
+                _updates.OpenPanel();
+        }
+        finally { CheckUpdates.IsEnabled = true; }
+    }
 }

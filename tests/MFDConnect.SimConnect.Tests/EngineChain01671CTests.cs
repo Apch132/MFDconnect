@@ -12,7 +12,7 @@ public sealed class EngineChain01671CTests
     [Fact]
     public void ProductInfo_Is_0_16_7_4()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

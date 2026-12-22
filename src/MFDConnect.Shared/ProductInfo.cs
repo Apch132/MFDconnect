@@ -7,7 +7,7 @@ public static class ProductInfo
 {
     public const string Name = "MFDConnect";
 
-    public const string Version = "1.0.0";
+    public const string Version = "2.0.0";
 
     public const string Copyright = "Copyright © MFDConnect contributors";
 

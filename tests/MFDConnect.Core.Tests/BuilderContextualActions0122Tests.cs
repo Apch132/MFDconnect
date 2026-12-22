@@ -5,6 +5,8 @@ using MFDConnect.Persistence.DependencyInjection;
 using MFDConnect.Shared;
 using MFDConnect.Shared.Contracts;
 using MFDConnect.Shared.Models.Builder;
+using MFDConnect.Shared.Models.Keymap;
+using MFDConnect.Shared.Models.LayoutBuilder;
 using MFDConnect.Shared.Models.Mfd;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -165,10 +167,29 @@ public sealed class BuilderContextualActions0122Tests
         Assert.Contains("gateways=", diagnostics.Summary, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(0, 16)]
+    [InlineData(12, 12)]
+    [InlineData(31, 31)]
+    public void HudFlir_UsesOneResolvedOsb(int assignment, int expected)
+    {
+        var catalog = CreateCatalog();
+        Assert.True(catalog.TryGetOsbSurfaceByRuntimeKey(MfdPageKey.Hud, null, out var surface));
+        var projected = MfdOsbRoutes.Project(surface, catalog, id =>
+            assignment != 0 && id == CarrierAceHidLayout.ToPhysicalInputId(assignment)
+                ? new(KeymapResolutionStatus.Resolved, id, MfdNavigationFunctionIds.HudFlir)
+                : new(KeymapResolutionStatus.Unbound, id, null));
+        var slot = Assert.Single(projected.Slots, s => s.FunctionId == MfdNavigationFunctionIds.HudFlir);
+        Assert.True(MfdOsbRoutes.IsLocal(slot));
+        Assert.Equal(expected, MfdBezelGeometry.At(slot.Edge, slot.Index).Hid);
+        Assert.Equal(HudActionIds.Flir, slot.PageActionId);
+    }
+
     [Fact]
     public void MigratedRoutes_IncludeAllContextualFunctionIds()
     {
-        Assert.Equal(90, BuilderMigratedNavigationRoutes.ContextualFunctionIds.Count);
+        Assert.Equal(91, BuilderMigratedNavigationRoutes.ContextualFunctionIds.Count);
+        Assert.Contains(MfdNavigationFunctionIds.HudFlir, BuilderMigratedNavigationRoutes.ContextualFunctionIds);
         Assert.All(
             BuilderMigratedNavigationRoutes.ContextualFunctionIds,
             id => Assert.True(BuilderMigratedNavigationRoutes.IsMigrated(id)));

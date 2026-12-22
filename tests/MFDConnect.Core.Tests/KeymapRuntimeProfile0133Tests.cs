@@ -15,7 +15,7 @@ public sealed class KeymapRuntimeProfile0133Tests
     [Fact]
     public void ProductInfo_Is_0_13_3()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

@@ -4,6 +4,8 @@
 
 **Validation status — 15 December 2026:** 1,720 successful Release x64 tests, 40 LauncherChecks checks, seven synthetic CHK groups. Acceptance testing on the reference PC: installation, three presentations, MFD session, FPL/CHK on compatible aircraft, same-version reinstallation and uninstallation. Missing prerequisites on a clean Windows installation, upgrades between different versions and rollback on failure have not been tested.
 
+**2.0.0 final validation — 22 December 2026:** Windows Release x64 build: 0 warnings, 0 errors; 1,914 automated tests passed, zero failures. LauncherChecks passed 40 checks; TelemetryBench selftest completed. The Windows VM exercised a same-version 2.0.0 reinstall through the actual Launcher, supervisor and NSIS setup (close, silent install, version check, restart and successful result). This does not establish a real upgrade from 1.0.0, download from a newer public release, clean-Windows prerequisite handling, or rollback. The civil and military display changes were accepted on physical hardware by the owner; automated tests do not replace simulator and hardware verification.
+
 The native C# x64 transport is the reference. The two tests on 12 December at 1aac0af yielded 19.86 and 19.94 fresh sequences/s and P95 ages of 16.7 and 16.4 ms. These results precede the fixes below. They remain reproducible historical references; the physical scenarios below extend coverage.
 
 ### Immediate two-minute check
@@ -77,13 +79,13 @@ Use a separate session by launching `dotnet $bench live 300 3` from a new direct
 - After approval of short tests, extend to 1,800, 7,200 and 28,800 seconds, with one and then three consumers. Zero unexpected reconnections or stale generations. Compare median memory, handles and threads over 10 min after warm-up, target final drift ≤ 10%. Examine traces even if exit code is 0.
 - Windows CI runs replay and distribution tests via the SimConnect and Core suites. Synthetic modes `silence 10 3` and `slow 10 3` pass through the domain service. None of these results validates MSFS or D1.
 
-## Integration matrix for the 18 prototypes
+## Historical integration matrix (V1 prototypes)
 
-The [catalogue](telemetry-catalog.csv) is exported from code with `dotnet run --project tools/TelemetryBench -- catalog`. Each row gives the SimConnect name, unit, type, indexing and catalogue target period. A catalogue entry guarantees neither support by an aircraft nor its presence in rendering. The product remains read-only with respect to the simulator. Local interactions use OSBs.
+The [catalogue](telemetry-catalog.csv) is exported from code with `dotnet run --project tools/TelemetryBench -- catalog`. Each row gives the SimConnect name, unit, type, indexing and catalogue target period. A catalogue entry guarantees neither support by an aircraft nor its presence in rendering. Telemetry is observational; explicit supported simulator commands use the existing command interfaces. The optional EFB flight-plan bridge is read-only.
 
 | Page | Source / calculation | Limitations and in-game checks |
 |---|---|---|
-| HOME | Layout Builder assignments and OSB shell | Move an assignment, then check the contextual function on the page. Black center retained. |
+| HOME | Layout Builder assignments and OSB shell | Move an assignment, then check the contextual function on the page. MIL retains the black HOME; CIV uses the PFD. |
 | FUEL | Fuel, engine flow, averages and range estimate | Compare quantity and capacity, then detected left, right and center tanks. No inferred valves or lines. Check mass/volume units. |
 | ELEC | Electrical, battery, alternator, main bus, external source | Switch power in the simulator and compare voltage. Do not draw additional buses based solely on assumptions. |
 | HYD | HydraulicPneumaticPressurization, circuit 1 pressure and reserve | The current catalogue does not describe A/B topology. Check psf and percentages before any conversion. |
@@ -120,8 +122,17 @@ Systems pages use a hybrid presentation. The three OVERVIEW views now use dedica
 
 File: `InstrumentSurface.Hybrid.cs` — draws the three hybrid systems views from presentation rows and indexed equipment, reusing WinUI primitives from `InstrumentSurface.cs`.
 
-Required validation: Windows build, D1 rendering, missing and stale data, one to three tanks, partial electrical sources, absent or present hydraulic circuit, OSB navigation. Earlier Windows failures are not considered fixed by this graphical change.
+Required validation: Windows build, D1 rendering, missing and stale data, one to three tanks, partial electrical sources, absent or present hydraulic circuit, OSB navigation. This is a historical description of the V1 presentation; see the civil avionics guide for current CIV fluid displays.
 
 ## GEAR / FLAPS — first Windows test feedback
 
-The GEAR OVERVIEW view uses the V2 aircraft drawing: schematic silhouette, observed landing gear with states and travel, commanded graphical flaps, brakes and spoilers. The projector exposes flap commands and brakes in the overview. Commanded flap position is expressed as a percentage, not degrees or independent left/right positions. Mechanical locking is not asserted. Existing details and OSBs remain in place. Duplicate flags and physical flag alignment are subject to separate verification: unpushed local corrections to D1 geometry and Layout Builder projection exist in the old copy. Do not overwrite them.
+The GEAR OVERVIEW view uses the V2 aircraft drawing: schematic silhouette, observed landing gear with states and travel, commanded graphical flaps, brakes and spoilers. The projector exposes flap commands and brakes in the overview. Commanded flap position is expressed as a percentage, not degrees or independent left/right positions. Mechanical locking is not asserted. Existing details and OSBs remain in place. For current controls and layout validation, see [Layout / Key Bindings](mfd-layout-builder.md).
+
+
+## 2.0.0 physical regression checklist
+
+- Verify MIL/CIV switching, persistence and independent or synchronized multi-display selection.
+- In CIV, check PFD attitude and roll through ±180°, HSI, PiP OFF/MAP/TERR, route alignment, SVS and actual runway data; test FPL and NEAREST with missing and complete data.
+- Check the native ENGINE, FUEL and HYD presentation, fluid movement and unavailable values.
+- In MIL, confirm HUD OFF is unchanged, and WHOT/BHOT use synthetic terrain and white symbology when active.
+- In all three Launchers, verify the update light and panel. Test a genuine newer release, cancellation, deferred installation, preservation of profiles, rollback and restart handling. Use a backup of user settings before upgrade tests.

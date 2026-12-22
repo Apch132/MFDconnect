@@ -9,6 +9,7 @@ public static class MfdNavigationFunctionIds
     public const string Home = "mfd.nav.home";
     public const string Back = "mfd.nav.back";
 
+    public const string HudFlir = "mfd.hud.flir";
     public const string PageHud = "mfd.page.hud";
     public const string PageEngine = "mfd.page.engine";
     public const string PageInfo = "mfd.page.info";

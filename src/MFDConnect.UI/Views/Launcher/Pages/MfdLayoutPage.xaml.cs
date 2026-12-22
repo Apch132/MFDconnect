@@ -21,9 +21,16 @@ public sealed partial class MfdLayoutPage : Page
         Crumbs.SizeChanged += (_, _) => Trail.ChangeView(Trail.ScrollableWidth, null, null, true);
     }
 
+    private void EditMode(object sender, SelectionChangedEventArgs args)
+    {
+        if (sender is ComboBox { SelectedIndex: >= 0 } mode)
+            ViewModel.Editor.SelectTheme(mode.SelectedIndex == 1);
+    }
+
     private void Refresh()
     {
         var editor = ViewModel.Editor;
+        RootLabel.Content = editor.Path[0].Title;
         IsEnabled = !editor.IsBusy;
         Status.Text = editor.Status;
         ToolTipService.SetToolTip(Status, editor.Status);
@@ -49,7 +56,7 @@ public sealed partial class MfdLayoutPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot, Title = "Restore default assignments?",
-            Content = ViewModel.ActiveProfileLabel, PrimaryButtonText = "Restore", CloseButtonText = "Cancel",
+            Content = (ViewModel.Editor.Civil ? "CIV · " : "MIL · ") + ViewModel.ActiveProfileLabel, PrimaryButtonText = "Restore", CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) await ViewModel.Editor.RestoreAsync();

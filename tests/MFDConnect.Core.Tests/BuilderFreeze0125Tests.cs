@@ -16,7 +16,7 @@ public sealed class BuilderFreeze0125Tests
     [Fact]
     public void ProductInfo_Is_0_12_5()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

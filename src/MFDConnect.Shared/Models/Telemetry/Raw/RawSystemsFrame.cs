@@ -109,4 +109,6 @@ internal sealed record RawSystemsFrame(
     RawTelemetryValue<double> BatteryLoad,
     RawTelemetryValue<double> BrakeLeftPct,
     RawTelemetryValue<double> BrakeRightPct,
-    RawTelemetryValue<double> HydraulicReservoirPct);
+    RawTelemetryValue<double> HydraulicReservoirPct,
+    RawTelemetryValue<double>? GpsCdiNeedle = null,
+    RawTelemetryValue<double>? GpsNextLatitude = null, RawTelemetryValue<double>? GpsNextLongitude = null);

@@ -15,7 +15,10 @@ internal interface ISimConnectTransport : IDisposable
     uint Nearby(uint request, uint definition, uint radius, uint type) => throw new NotSupportedException();
     uint FacilityDefinition(uint definition,string field) => throw new NotSupportedException();
     uint FacilityList(uint type,uint request) => throw new NotSupportedException();
+    uint AirportDetail(uint definition,uint request,string ident,string region) => throw new NotSupportedException();
     uint FacilityDetail(uint definition,uint request,string ident,string region,byte type) => throw new NotSupportedException();
+    uint MapClientEvent(uint id,string name) => throw new NotSupportedException();
+    uint Transmit(uint id,uint data) => throw new NotSupportedException();
     uint Clear(uint definition);
     int Next(byte[] buffer);
 }
@@ -89,7 +92,13 @@ internal sealed class NativeTransport : ISimConnectTransport
     [DllImport(Dll, ExactSpelling = true)]
     private static extern int SimConnect_RequestFacilitiesList_EX1(IntPtr handle,uint type,uint request);
     [DllImport(Dll, ExactSpelling = true, CharSet = CharSet.Ansi)]
+    private static extern int SimConnect_RequestFacilityData(IntPtr handle,uint definition,uint request,string ident,string region);
+    [DllImport(Dll, ExactSpelling = true, CharSet = CharSet.Ansi)]
     private static extern int SimConnect_RequestFacilityData_EX1(IntPtr handle,uint definition,uint request,string ident,string region,byte type);
+    [DllImport(Dll, ExactSpelling = true, CharSet = CharSet.Ansi)]
+    private static extern int SimConnect_MapClientEventToSimEvent(IntPtr handle,uint id,string name);
+    [DllImport(Dll, ExactSpelling = true)]
+    private static extern int SimConnect_TransmitClientEvent(IntPtr handle,uint obj,uint id,uint data,uint group,uint flags);
     [DllImport(Dll, ExactSpelling = true)]
     private static extern int SimConnect_ClearDataDefinition(IntPtr handle, uint definition);
     [DllImport(Dll, ExactSpelling = true)]
@@ -130,8 +139,13 @@ internal sealed class NativeTransport : ISimConnectTransport
     }
     public uint FacilityList(uint type,uint request) =>
         Sent(SimConnect_RequestFacilitiesList_EX1(_handle,type,request));
+    public uint AirportDetail(uint definition,uint request,string ident,string region) =>
+        Sent(SimConnect_RequestFacilityData(_handle,definition,request,ident,region));
     public uint FacilityDetail(uint definition,uint request,string ident,string region,byte type) =>
         Sent(SimConnect_RequestFacilityData_EX1(_handle,definition,request,ident,region,type));
+    public uint MapClientEvent(uint id,string name)=>Sent(SimConnect_MapClientEventToSimEvent(_handle,id,name));
+    // HIGHEST priority (1), GROUPID_IS_PRIORITY (0x10), user aircraft (0).
+    public uint Transmit(uint id,uint data)=>Sent(SimConnect_TransmitClientEvent(_handle,0,id,data,1,0x10));
     public uint Clear(uint definition) => Sent(SimConnect_ClearDataDefinition(_handle, definition));
 
     public int Next(byte[] buffer)

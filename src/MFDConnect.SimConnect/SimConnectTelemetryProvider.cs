@@ -14,7 +14,7 @@ public sealed class SimConnectTelemetryProvider : ITelemetryProvider, ITelemetry
     [
         new("aircraft-state-kernel", CompatibilityKind.Supported, TelemetryCategory.PositionOrientation, "Aircraft state kernel"),
         new("simconnect-session", CompatibilityKind.Supported, null, "Shared SimConnect session"),
-        new("commands", CompatibilityKind.NotImplemented, null, "Command port reserved"),
+        new("commands", CompatibilityKind.Partial, null, "CIV COM1 standby; other commands reserved"),
     ];
 
     private readonly SimConnectTelemetryOptions _options;
@@ -264,6 +264,17 @@ public sealed class SimConnectTelemetryProvider : ITelemetryProvider, ITelemetry
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
+        if(request.CommandId=="civil.com1.standby.hz")
+        {
+            if(request.Arguments==null || !request.Arguments.TryGetValue("hz",out var raw) ||
+                !uint.TryParse(raw,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out uint hz) ||
+                hz is <118000000 or >136995000)
+                return Task.FromResult(SimulatorCommandResult.Rejected(request.CommandId,"Invalid COM1 frequency"));
+            SimConnectNetSession? native;
+            lock(_gate) native=_session as SimConnectNetSession;
+            return native?.TuneCom1(hz,cancellationToken) ??
+                Task.FromResult(SimulatorCommandResult.Rejected(request.CommandId,"No native session"));
+        }
         return Task.FromResult(SimulatorCommandResult.Unsupported(request.CommandId, "Commands not implemented in 006.7."));
     }
 

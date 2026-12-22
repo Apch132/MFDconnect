@@ -42,6 +42,8 @@ internal sealed class NativeAcquisition(ISimVarCatalog catalog, SimVarIndexLimit
     internal int DiscoveryCompleted => Volatile.Read(ref _discovered);
     internal long RejectedPackets { get; private set; }
     internal readonly HudBlockRxMetrics Rt = new("Realtime"), Fast = new("Fast"), Env = new("Environment");
+    // Both producer and reader are the dispatch owner. Use this to avoid locking when no position changed.
+    internal long AirportPositionVersion { get; private set; }
 
     internal int CopyTo(Dictionary<string,Observation> snapshot)
     {
@@ -51,6 +53,28 @@ internal sealed class NativeAcquisition(ISimVarCatalog catalog, SimVarIndexLimit
             foreach (var pair in _values) snapshot.Add(pair.Key, pair.Value);
             return _generation;
         }
+    }
+
+    // Read the same validated observations already used by native telemetry. No extra SimVars.
+    internal bool TryAirportPosition(Reception now, long since, out double latitude, out double longitude,
+        long afterSequence = 0)
+    {
+        lock (_gate)
+        {
+            if (now.Generation == _generation &&
+                _values.TryGetValue(SimVarIds.Latitude, out var lat) && lat.State == ReadingState.Valid &&
+                _values.TryGetValue(SimVarIds.Longitude, out var lon) && lon.State == ReadingState.Valid &&
+                lat.Sequence > afterSequence && lon.Sequence > afterSequence &&
+                lat.Received is { } a && lon.Received is { } b && a.Tick >= since && b.Tick >= since &&
+                time.GetElapsedTime(Math.Min(a.Tick, b.Tick), now.Tick) <= TimeSpan.FromSeconds(1))
+            {
+                latitude = lat.Number;
+                longitude = lon.Number;
+                return true;
+            }
+        }
+        latitude = longitude = double.NaN;
+        return false;
     }
 
     public void Reset(ISimConnectTransport api, Reception now)
@@ -285,6 +309,7 @@ internal sealed class NativeAcquisition(ISimVarCatalog catalog, SimVarIndexLimit
                     continue;
                 }
                 _values[f.Key] = new(f, n, text, now, sequence, ReadingState.Valid, null);
+                if (f.Id is SimVarIds.Latitude or SimVarIds.Longitude) AirportPositionVersion = sequence;
                 if (f.Id is SimVarIds.NumberOfEngines or SimVarIds.PayloadStationCount) count = (int)n;
             }
         }

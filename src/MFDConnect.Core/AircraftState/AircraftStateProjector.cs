@@ -192,7 +192,8 @@ public static class AircraftStateProjector
                 systems.Radios.Nav2StandbyMhz,
                 systems.Radios.TransponderIdent,
                 systems.Radios.NavHasDme,
-                systems.Radios.NavToFrom),
+                systems.Radios.NavToFrom,
+                systems.Radios.GpsCdiNeedle, systems.Radios.GpsNextLatitude, systems.Radios.GpsNextLongitude),
             Lighting: new AircraftLighting(
                 systems.Lighting.Navigation,
                 systems.Lighting.Beacon,

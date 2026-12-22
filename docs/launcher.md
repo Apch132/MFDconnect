@@ -52,6 +52,27 @@ Images were examined for their shapes and arrangement. No external files were ad
 
 The result is a graphical adaptation for a simulation configurator. It does not reproduce a specific cockpit to scale. Local graphical settings exclude Key Bindings, and the reflection is hidden on that page.
 
+## Software updates
+
+The Launcher checks only the public repository `Apch132/MFDconnect`, at `https://api.github.com/repos/Apch132/MFDconnect/releases/latest`. Drafts and prereleases are ignored. A remote version that is not higher than the installed version never proposes a downgrade. The local version is `ProductInfo.Version`.
+
+The update light is part of the permanent Launcher frame. Classic shows it in the top bar. Kneeboard shows it in the tablet top bar. MFD shows it on the lower chassis, outside the display glass and clear of the OSB keys. The light stays dark unless a newer public version is confirmed. Clicking **UPDATE AVAIL** opens the same update panel in all three presentations. Closing the panel does not cancel a download.
+
+Settings → **Software Updates**:
+
+- Automatically check for updates — on by default.
+- Automatically download updates — off by default.
+- Automatically install downloaded updates — off by default, and only after an explicit choice.
+- Check for updates now — available even when automatic checks are off.
+
+Downloads are stored under `%LOCALAPPDATA%\MFDConnect\Updates`. The installer is accepted only when its official GitHub URL, name `MFDConnect-<version>-x64-Setup.exe`, published size and SHA-256 all match the selected release and `SHA256SUMS.txt`. SHA-256 is an integrity check, not a digital signature. The setup remains unsigned. Windows SmartScreen and any administrator prompt are left to Windows. A public release that is not newer than the installed version is reported as up to date even if that older release has no integrity file. A newer release without a valid integrity file cannot be installed.
+
+With automatic installation off, **INSTALL UPDATE** opens the download folder so you can run the verified setup after closing MFDConnect. With it on, installation waits until no MFD session is active, then an external supervisor prepares, the Launcher authorizes that single attempt as it closes, and the supervisor runs the existing NSIS setup. A session that starts, a refused close, a withdrawn preference or a restarted Launcher cancels the attempt. If a session is active, the requested check, download or install is deferred and resumed after the session only when the same consent still applies. A download stops after 60 seconds without data or after 2 hours in total. The supervisor does not stay inside the program directory and does not terminate a running session. A missing Microsoft prerequisite, a required restart, or a failed setup is reported instead of being bypassed. The previous result stays visible after the next startup check. A failed automatic install is remembered for that version so it is not retried automatically; an explicit manual retry remains available. Profiles, layouts, OSB assignments and Community packages in `%LOCALAPPDATA%\MFDConnect` are not removed.
+
+## MIL / CIV synchronization
+
+Settings includes **MIL / CIV Mode Synchronization**. **Independent** lets each MFD keep its own environment. **Synchronized** applies one MIL or CIV selection to every connected display. The physical side switch remains the selector. See [physical controls](physical-controls.md) and the [civil avionics guide](civil-avionics.md).
+
 ## Displays and preferences
 
 Displays shows enabled instances and adds a dedicated instance for each newly identified compatible HID unit, without guessing its screen. HID interfaces belonging to the same unit are grouped by the existing discovery mechanism. The + MFD button adds an instance or restores a disabled one. The × on each panel removes the instance from active configuration without deleting its associations or bindings. Targets reserved by a disabled instance are not reclaimed by auto-association. Drag the top of the bezel. Fit all reframes and Reset positions restores bezel positions. Candidate D1 screens appear first. Apply mode and Associate are distinct actions. Dissociate preserves the recorded target. Remove screen requires confirmation. Orphan targets are offered in the first configured panel. Calibration settings remain internal.

@@ -20,7 +20,7 @@ public sealed class HomeNavigation0164ATests
     [Fact]
     public void ProductInfo_Is_0_16_5_0()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class HomeNavigation0164ATests
         Assert.True(File.Exists(Path.Combine(root, "src", "MFDConnect.Shared", "ProductInfo.cs")));
         Assert.True(Directory.Exists(Path.Combine(root, "src", "MFDConnect.SimConnect")));
         Assert.Contains(
-            "1.0.0",
+            "2.0.0",
             File.ReadAllText(Path.Combine(root, "src", "MFDConnect.Shared", "ProductInfo.cs")),
             StringComparison.Ordinal);
     }

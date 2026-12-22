@@ -16,6 +16,7 @@ internal sealed class SimConnectNetSession : ISimConnectSession
 
     internal IMapTrafficFeed? Traffic { get; init; }
     internal IMapNavigationFeed? Navaids { get; init; }
+    internal ICivilAirportFeed? Airports { get; init; }
     private readonly ISimVarCatalog _catalog;
     private readonly SimVarIndexLimits _limits;
     private volatile DispatchPump? _pump;
@@ -66,6 +67,8 @@ internal sealed class SimConnectNetSession : ISimConnectSession
     internal long RealtimePushCount => _plan.Rt.Count;
     internal long DispatchCount => _pump?.Messages ?? 0;
     internal bool Paused => _pump?.Paused == true;
+    internal Task<SimulatorCommandResult> TuneCom1(uint hz,CancellationToken token) =>
+        _pump?.Tune(hz,token) ?? Task.FromResult(SimulatorCommandResult.Rejected("civil.com1.standby.hz","No simulator session"));
     public int ConnectionGeneration => _pump?.Generation ?? _generation;
     public bool IsConnected => _pump?.Connected == true;
     public event EventHandler? Disconnected;
@@ -110,7 +113,8 @@ internal sealed class SimConnectNetSession : ISimConnectSession
                 ? new TrafficScan(Clock, () => feed.IsRequested, result =>
                     feed.PostTraffic(result.Contacts, result.Status=="DEGRADED",result.Generation,result.Sequence),
                     demandEpoch: () => feed.DemandEpoch)
-                : null, Navaids is { } navigation ? new NavaidAcquisition(Clock,navigation) : null);
+                : null, Navaids is { } navigation ? new NavaidAcquisition(Clock,navigation) : null,
+                Airports is { } airports ? new AirportAcquisition(Clock,airports) : null);
             _pump = owner;
             await owner.StartAsync(cancellationToken).ConfigureAwait(false);
             if (!owner.Connected) throw new IOException("SimConnect closed during startup");
@@ -508,6 +512,7 @@ internal sealed class SimConnectNetSessionFactory : ISimConnectSessionFactory
 {
     internal IMapTrafficFeed? Traffic { get; init; }
     internal IMapNavigationFeed? Navaids { get; init; }
+    internal ICivilAirportFeed? Airports { get; init; }
     private readonly ISimVarCatalog _catalog;
     private readonly ISimVarAvailabilityTracker? _tracker;
     private readonly SimVarIndexLimits _limits;
@@ -528,5 +533,5 @@ internal sealed class SimConnectNetSessionFactory : ISimConnectSessionFactory
     }
 
     public ISimConnectSession Create(SimConnectTelemetryOptions options) =>
-        new SimConnectNetSession(options, _catalog, _tracker, _limits) { Traffic = Traffic, Navaids = Navaids };
+        new SimConnectNetSession(options, _catalog, _tracker, _limits) { Traffic = Traffic, Navaids = Navaids, Airports = Airports };
 }

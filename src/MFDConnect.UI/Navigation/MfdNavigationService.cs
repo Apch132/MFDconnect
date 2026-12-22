@@ -12,12 +12,21 @@ namespace MFDConnect.UI.Navigation;
 /// Does not own OSB hardware mapping — callers invoke Navigate / GoHome / GoBack.
 /// One instance per MFD workspace (Transient).
 /// </summary>
-public sealed class MfdNavigationService : IMfdNavigationService, IMfdDisplayControlEndpoint
+public sealed class MfdNavigationService : IMfdNavigationService, IMfdDisplayControlEndpoint, ICivilEndpoint
 {
     private readonly IMfdPageFactory _pageFactory;
-    private readonly Dictionary<MfdPageKey, FrameworkElement> _pageCache = new();
+    private readonly Dictionary<(MfdPageKey, bool), FrameworkElement> _pageCache = new();
     private readonly MfdContextualActionEngine _contextualActions = new();
     private Frame? _frame;
+    private readonly CivilModeState _mode = new();
+    public bool Civil => _mode.Active;
+    public event Action? ModeChanged;
+    private readonly Stack<MfdPageKey> _parents = new();
+
+    public void SelectPosition(MFDConnect.Shared.Models.Hardware.SwitchLogicalPosition position)
+    {
+        if (_mode.Select(position)) ModeChanged?.Invoke();
+    }
 
     public MfdNavigationService(IMfdPageFactory pageFactory)
     {
@@ -82,6 +91,19 @@ public sealed class MfdNavigationService : IMfdNavigationService, IMfdDisplayCon
             return true;
         }
 
+        if (Civil && page != MfdPageKey.Home)
+        {
+            if (!MfdOsbRoutes.CivilChoices(CurrentPage).Any(x => x.Target == page)) return false;
+            if (_parents.Contains(page))
+            {
+                while (_parents.Pop() != page) { }
+            }
+            else _parents.Push(CurrentPage);
+            Show(page);
+            return true;
+        }
+        if (!Civil && (int)page > (int)MfdPageKey.Radar) return false;
+
         // 016.4A — only HOME may open another module.
         if (page != MfdContextualNavigationRules.GlobalHomePage
             && CurrentPage != MfdContextualNavigationRules.GlobalHomePage)
@@ -101,12 +123,14 @@ public sealed class MfdNavigationService : IMfdNavigationService, IMfdDisplayCon
 
     public void GoHome()
     {
+        _parents.Clear();
         Show(MfdContextualNavigationRules.GlobalHomePage);
     }
 
     public bool GoBack()
     {
         if (CurrentPage == MfdPageKey.Engine && _contextualActions.TryInvoke("engine.return-main")) return true;
+        if (Civil && _parents.TryPop(out var previous)) { Show(previous); return true; }
         if (CurrentPage == MfdContextualNavigationRules.GlobalHomePage)
         {
             return false;
@@ -130,15 +154,17 @@ public sealed class MfdNavigationService : IMfdNavigationService, IMfdDisplayCon
         var descriptor = MfdPageCatalog.Find(page)
             ?? throw new InvalidOperationException($"Unknown MFD page '{page}'.");
 
+
         CurrentPage = page;
         CurrentFamily = descriptor.Family;
 
         if (_frame is not null)
         {
-            if (!_pageCache.TryGetValue(page, out var element))
+            var cacheKey = (page, Civil && page is not (MfdPageKey.Map or MfdPageKey.Radar or MfdPageKey.Engine or MfdPageKey.Checklist));
+            if (!_pageCache.TryGetValue(cacheKey, out var element))
             {
                 element = _pageFactory.Create(page, this);
-                _pageCache[page] = element;
+                _pageCache[cacheKey] = element;
             }
 
             _frame.Content = element;

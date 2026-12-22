@@ -13,7 +13,7 @@ public sealed class RuntimeDiagnostics0102DTests
     [Fact]
     public void ProductInfo_Is_0_10_2_4()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

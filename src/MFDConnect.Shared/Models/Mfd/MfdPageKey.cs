@@ -37,4 +37,5 @@ public enum MfdPageKey
     /// <summary>HARDWARE — runtime observation page (010.4). Not the Launcher Hardware panel.</summary>
     Hardware = 15,
     Radar = 16,
+    FlightPlan = 17, Waypoints = 18, Systems = 19, Performance = 20,
 }

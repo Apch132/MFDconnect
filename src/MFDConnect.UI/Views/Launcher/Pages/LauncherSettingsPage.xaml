@@ -15,6 +15,20 @@
     <!-- 015.8 — product cards: name · state · association · action · HID secondary -->
     <ScrollViewer Style="{StaticResource MfdScrollViewerStyle}">
         <StackPanel Style="{StaticResource LauncherPageStackStyle}">
+            <ComboBox x:Name="ModeSync" Header="MIL / CIV Mode Synchronization" MinWidth="260">
+                <ComboBoxItem Content="Independent"/>
+                <ComboBoxItem Content="Synchronized"/>
+            </ComboBox>
+            <Border Style="{StaticResource LauncherSectionBorderStyle}">
+                <StackPanel Style="{StaticResource LauncherSectionStackStyle}">
+                    <TextBlock Style="{StaticResource LauncherSectionTitleStyle}" Text="Software Updates" />
+                    <ToggleSwitch x:Name="AutoCheck" Header="Automatically check for updates" Toggled="UpdateOption_Toggled" />
+                    <ToggleSwitch x:Name="AutoDownload" Header="Automatically download updates" Toggled="UpdateOption_Toggled" />
+                    <ToggleSwitch x:Name="AutoInstall" Header="Automatically install downloaded updates" Toggled="UpdateOption_Toggled" />
+                    <Button x:Name="CheckUpdates" Content="Check for updates now" Click="CheckUpdates_Click" />
+                    <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
             <Grid x:Name="Appearance" ColumnSpacing="10">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="SkinTitle" Text="LAUNCHER APPEARANCE" CharacterSpacing="120" VerticalAlignment="Center"/>

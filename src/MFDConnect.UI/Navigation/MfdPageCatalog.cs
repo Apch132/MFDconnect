@@ -110,5 +110,12 @@ public static class MfdPageCatalog
     ];
 
     public static MfdPageDescriptor? Find(MfdPageKey key) =>
-        Phase1.FirstOrDefault(p => p.Key == key);
+        Phase1.FirstOrDefault(p => p.Key == key) ?? (key switch
+        {
+            MfdPageKey.FlightPlan => new MfdPageDescriptor(key,"Flight plan","FPL",MfdPageFamily.Action,true),
+            MfdPageKey.Waypoints => new MfdPageDescriptor(key,"Nearest airports","NRST",MfdPageFamily.Action,true),
+            MfdPageKey.Systems => new MfdPageDescriptor(key,"Systems","SYS",MfdPageFamily.Action,true),
+            MfdPageKey.Performance => new MfdPageDescriptor(key,"Performance","PERF",MfdPageFamily.Action,true),
+            _ => null
+        });
 }

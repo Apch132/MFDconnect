@@ -1,3 +1,4 @@
+using MFDConnect.Shared.Contracts;
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -23,9 +24,20 @@ internal sealed partial class InstrumentSurface
     internal sealed record Frame(string Code, string Section, string Link, string Status,
         IEnumerable<SystemsDisplayRow> Rows, IEnumerable<SystemsIndexedItemView>? Items = null);
 
-    public InstrumentSurface(Canvas canvas, Func<Frame> read)
+    private readonly Func<bool>? _civil;
+    private Brush? _original;
+    private bool _civilPainted;
+
+    private readonly ReservoirView? _tank;
+    public InstrumentSurface(Canvas canvas, Func<Frame> read, Func<bool>? civil = null, IAircraftStateService? source = null)
     {
         _canvas = canvas;
+        if (source != null && read().Code is "FUEL" or "HYD")
+        {
+            _tank = new ReservoirView(canvas, source);
+            _timer.Interval = TimeSpan.FromMilliseconds(33);
+        }
+        _civil = civil;
         _read = read;
         canvas.Loaded += (_, _) => { Paint(); _timer.Start(); };
         canvas.Unloaded += (_, _) => _timer.Stop();
@@ -72,6 +84,18 @@ internal sealed partial class InstrumentSurface
     {
         var f = _read();
         _textCount = _lineCount = 0;
+        if (_civil?.Invoke() == true)
+        {
+            PaintCivil(f);
+            ClearUnused();
+            return;
+        }
+        if (_civilPainted)
+        {
+            _tank?.Hide();
+            _canvas.Background = _original;
+            _civilPainted = false;
+        }
         Label(84, 76, 195, f.Code, 29, Kit.Green, TextAlignment.Left);
         Label(265, 82, 260, f.Section, 20, Kit.Nav);
         Label(518, 84, 166, f.Link, 16, Kit.InkMuted, TextAlignment.Right);
@@ -156,6 +180,55 @@ internal sealed partial class InstrumentSurface
         {
             Instruments(f.Code, rows);
         }
+        ClearUnused();
+    }
+
+    private readonly Brush CivilBlue = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 8, 24, 40));
+    private readonly Brush CivilCyan = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 107, 228, 255));
+    private readonly Brush CivilInk = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 242, 249, 255));
+    private readonly Brush CivilRule = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 50, 79, 104));
+
+    private void PaintCivil(Frame f)
+    {
+        if (!_civilPainted) _original = _canvas.Background;
+        _civilPainted = true;
+        _canvas.Background = CivilBlue;
+        if (_tank != null)
+        {
+            _tank.Paint(f);
+            return;
+        }
+        Label(81, 69, 290, f.Code switch { "CHKL"=>"CHECKLIST", "A/P"=>"GUIDANCE", "HYD"=>"HYDRAULICS", _=>f.Code }, 29, CivilInk, TextAlignment.Left);
+        Label(321, 78, 365, f.Link, 16, CivilCyan, TextAlignment.Right);
+        Stroke(81, 112, 686, 112, CivilCyan);
+        Label(81, 128, 606, f.Section, 21, CivilCyan, TextAlignment.Left);
+        var rows = f.Rows.ToArray();
+        bool overview = f.Section == "OVERVIEW";
+        if (!overview && f.Items != null)
+            rows = rows.Concat(f.Items.SelectMany(i=>i.Rows.Select(r=>r with { Label=i.Label+" "+r.Label }))).Distinct().ToArray();
+        if (overview && f.Code == "RADIO" && rows.Any(r => r.Label == "COM1 ACT"))
+        {
+            Frequencies(rows.ToList());
+            Label(81,658,606,f.Status,16,CivilCyan);
+            return;
+        }
+        const int start = 172;
+        var height = Math.Min(50, (642d - start) / Math.Max(1, rows.Length));
+        var size = Math.Clamp(height * .53, 10, 20);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            var y = start + i * height;
+            Stroke(81, y, 686, y, CivilRule, 1);
+            Label(84, y + 2, 346, row.Label, size, CivilInk, TextAlignment.Left);
+            Label(434, y + 2, 250, row.ValueText, size, row.IsAvailable ? CivilCyan : Kit.InkMuted, TextAlignment.Right);
+        }
+        Stroke(81, 645, 686, 645, CivilRule);
+        Label(81, 658, 606, f.Status, 16, CivilCyan);
+    }
+
+    private void ClearUnused()
+    {
         for (var i = _lineCount; i < _lines.Count; i++) _lines[i].Visibility = Visibility.Collapsed;
         for (var i = _textCount; i < _labels.Count; i++) _labels[i].Visibility = Visibility.Collapsed;
     }

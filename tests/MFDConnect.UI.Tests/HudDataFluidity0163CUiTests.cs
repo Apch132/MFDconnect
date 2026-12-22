@@ -1,8 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
+using MFDConnect.Core.Aircraft;
 using MFDConnect.Core.DependencyInjection;
 using MFDConnect.Core.Fakes;
 using MFDConnect.Core.Telemetry;
 using MFDConnect.Shared;
+using MFDConnect.Shared.Models.Mfd;
+using MFDConnect.Shared.Models.Telemetry;
 using MFDConnect.UI.DependencyInjection;
 using MFDConnect.UI.ViewModels.Mfd;
 
@@ -14,7 +17,7 @@ public sealed class HudDataFluidity0163CUiTests
     [Fact]
     public void ProductInfo_Is_0_16_3_3()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -79,6 +82,44 @@ public sealed class HudDataFluidity0163CUiTests
     }
 
     [Fact]
+    public async Task DisplayedInvertedRollRemainsContinuousWithFlirOffWhotAndBhot()
+    {
+        var (provider, telemetry, hud) = await BuildAsync(new FakeTelemetryOptions { AutoPublishSnapshots = false });
+        using (provider)
+        using (hud)
+        {
+            Assert.NotNull(telemetry.PublishNextSnapshot());
+            var store = provider.GetRequiredService<AircraftStateService>().Store;
+            var seed = store.Current;
+            Assert.NotNull(seed);
+            long sequence = seed.Metadata.Sequence;
+            void Publish(double bank) => Assert.True(store.Publish(seed with
+            {
+                Metadata = seed.Metadata with { Sequence = ++sequence },
+                Attitude = seed.Attitude with { BankDegrees = TelemetryValue<double>.Current(bank, DateTimeOffset.UtcNow) }
+            }));
+
+            Publish(179.7);
+            hud.BeginLiveDisplay();
+            foreach (var mode in new[] { HudFlirMode.Off, HudFlirMode.WhiteHot, HudFlirMode.BlackHot, HudFlirMode.Off })
+            {
+                if (hud.Flir != mode) Assert.True(hud.TryInvoke(HudActionIds.Flir));
+                Assert.Equal(mode, hud.Flir);
+                foreach (double bank in new[] { -179.7, 179.7, -179.8, 179.8 })
+                {
+                    Publish(bank);
+                    for (int frame = 0; frame < 12; frame++)
+                    {
+                        hud.AdvanceDisplay(1d / 60);
+                        Assert.True(hud.Symbology.HasAttitude);
+                        Assert.InRange(Math.Abs(Math.IEEERemainder(hud.Symbology.BankDegrees - 180, 360)), 0, .31);
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void ViewModel_SuppressesSnap_WhenLive()
     {
         var vm = File.ReadAllText(Path.Combine(
@@ -100,11 +141,13 @@ public sealed class HudDataFluidity0163CUiTests
         Assert.Contains("_windArrow", cs, StringComparison.Ordinal);
     }
 
-    private static async Task<(ServiceProvider Provider, FakeTelemetryProvider Telemetry, HudPageViewModel Hud)> BuildAsync()
+    private static async Task<(ServiceProvider Provider, FakeTelemetryProvider Telemetry, HudPageViewModel Hud)> BuildAsync(
+        FakeTelemetryOptions? options = null)
     {
         var services = new ServiceCollection();
         services.AddMfdCore();
         services.AddMfdUi();
+        if (options is not null) services.AddSingleton(options);
         var provider = services.BuildServiceProvider();
 
         var telemetry = provider.GetRequiredService<FakeTelemetryProvider>();

@@ -33,7 +33,7 @@ public sealed class IntegrationsBoundaryTests
     public void Shared_ProductInfo_IsAvailable()
     {
         Assert.Equal("MFDConnect", ProductInfo.Name);
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     private static string FindRepoRoot()

@@ -275,6 +275,14 @@ public sealed class CarrierAceHardwareInputReader : IHardwareInputReader
 
                 RaiseSnapshot(snapshot);
 
+                // Sample the maintained selector on first report and reconnect.
+                // Do not synthesize button presses from the baseline.
+                if (previous is null)
+                {
+                    RaiseInput(new SwitchPositionChangedEvent(DeviceId, CarrierAceControlIds.SideSwitch,
+                        now, NextSequence(), EventSource + ":baseline", current.SideSwitch, current.SideSwitch.ToString()));
+                }
+
                 var transitions = _differ.Diff(
                     DeviceId,
                     previous,
@@ -388,3 +396,4 @@ public sealed class CarrierAceHardwareInputReader : IHardwareInputReader
         _ => evt,
     };
 }
+

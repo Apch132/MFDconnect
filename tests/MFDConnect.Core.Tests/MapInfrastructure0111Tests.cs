@@ -15,7 +15,7 @@ public sealed class MapInfrastructure0111Tests
     [Fact]
     public void ProductInfo_Is_0_11_1()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

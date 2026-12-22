@@ -1,3 +1,6 @@
+using MFDConnect.Core.Navigation;
+using MFDConnect.Shared.Models.LayoutBuilder;
+using MFDConnect.Shared.Models.Mfd;
 using MFDConnect.Shared.Contracts;
 using MFDConnect.Shared.Models.Keymap;
 
@@ -54,7 +57,24 @@ public sealed class KeymapResolver : IKeymapResolver
         static int Specificity(KeymapBinding b) =>
             b.Context.IsGlobal ? 0 : string.IsNullOrWhiteSpace(b.Context.SubPageId) ? 1 : 2;
 
-        var candidates = profile.Bindings
+        IEnumerable<KeymapBinding> bindings = profile.Bindings;
+        // Project a scoped override as a normal candidate. Dedicated controls stay global.
+        if (activePageId?.StartsWith(MfdOsbRoutes.CivilPrefix,StringComparison.Ordinal) == true
+            && Enum.TryParse<MfdPageKey>(activePageId[MfdOsbRoutes.CivilPrefix.Length..], out var key)
+            && CarrierAceHidLayout.TryGetHidIndex(physicalInputId) is int hid
+            && CarrierAceHidLayout.IsPeripheralOsb(hid)
+            && !profile.Bindings.Any(b => b.Context.IsGlobal && b.PhysicalInputId.Equals(physicalInputId)))
+        {
+            var slot = MfdOsbRoutes.Assignment(activePageId,activeSubPageId,hid);
+            var command = profile.EffectiveMetadata.GetValueOrDefault(slot)
+                ?? MfdOsbRoutes.CivilChoices(key).FirstOrDefault(c => c.Hid == hid)?.Function;
+            if (command != null && definition.PhysicalInputs.FirstOrDefault(p => p.Id.Equals(physicalInputId)) is { } input)
+                bindings = bindings.Append(new KeymapBinding(new KeymapBindingId("layout-" + slot),
+                    physicalInputId,input.Kind,command,new KeymapBindingContext(PageId:activePageId,
+                        SubPageId:activeSubPageId), Origin:KeymapBindingOrigin.UserProfile));
+        }
+
+        var candidates = bindings
             .Where(b => b.PhysicalInputId.Equals(physicalInputId))
             .Where(b => b.Context.Matches(activePageId, activeSubPageId))
             .OrderByDescending(Specificity)

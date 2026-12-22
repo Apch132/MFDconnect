@@ -76,7 +76,8 @@ public sealed class StoreBackedBuilderDefinitionSource : IBuilderDefinitionSourc
 
         if (load.Status == BuilderDefinitionStoreLoadStatus.Loaded && load.Definition is not null)
         {
-            var candidate = EngineBindings.Upgrade(MFDConnect.Core.Layout.RadarProfiles.Upgrade(load.Definition));
+            var candidate = HudFlirBindings.Upgrade(
+                EngineBindings.Upgrade(MFDConnect.Core.Layout.RadarProfiles.Upgrade(load.Definition)));
             var validation = _validator.Validate(candidate);
             if (validation.IsValid)
             {

@@ -222,7 +222,7 @@ public sealed class RuntimeState0086FTests
     [Fact]
     public void ProductVersion_Is_0_8_6_6()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     private static ServiceProvider BuildProvider()

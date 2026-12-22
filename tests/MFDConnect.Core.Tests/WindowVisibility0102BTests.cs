@@ -236,7 +236,7 @@ public sealed class WindowVisibility0102BTests
     [Fact]
     public void ProductInfo_Is_010_2_2()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     private static LauncherSessionOrchestrator CreateOrchestrator(

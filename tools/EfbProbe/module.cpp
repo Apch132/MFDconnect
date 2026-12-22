@@ -1,4 +1,4 @@
-// MFDConnect EFB bridge. Same transport names as v1, explicit v2 response.
+// MFDConnect EFB bridge. Same transport names as v1; compatible v2 / opt-in v3 response.
 #include <MSFS.h>
 #include <MSFS_CommBus.h>
 #include <MSFS_PlannedRoute.h>
@@ -23,19 +23,27 @@ struct Hex {
     }
 };
 static void readRoute(const char* args, unsigned size, void*) {
-    if (!args || (size!=32 && size!=33) || (size==33 && args[32])) return;
+    if (!args) return;
+    bool v3=(size==33 || size==34) && args[32]=='3' && (size==33 || args[33]==0);
+    if (!v3 && ((size!=32 && size!=33) || (size==33 && args[32]))) return;
     char token[33]{};
     memcpy(token,args,32);
     if (strspn(token,"0123456789abcdef")!=32) return;
+    FsFlightAltitude altitude{}, cruise{};
     auto emit=[&](int i,int count,const char* text) {
         char packet[896];
-        int n=snprintf(packet,sizeof packet,"2|%s|%d|%d|%s",token,i,count,text);
+        int n=v3 && strcmp(text,"EMPTY") && strcmp(text,"UNKNOWN") && strcmp(text,"LIMIT")
+            ? snprintf(packet,sizeof packet,"3|%s|%d|%d|%s;%d:%d;%d:%d",token,i,count,text,
+                int(altitude.type),altitude.type==FsFlightAltitudeType_None?0:altitude.altitude,
+                int(cruise.type),cruise.type==FsFlightAltitudeType_None?0:cruise.altitude)
+            : snprintf(packet,sizeof packet,"%d|%s|%d|%d|%s",v3?3:2,token,i,count,text);
         if(n<=0 || n>=int(sizeof packet) ||
             !fsCommBusCall("mfd.efb.v1.data",packet,n+1,FsCommBusBroadcast_SimConnect))
             puts("EFB: response failed");
     };
     auto* r=fsPlannedRouteGetEfbRoute();
     if (!r) { emit(0,1,"UNKNOWN"); return; }
+    cruise=r->cruiseAltitude;
     int n=r->numEnrouteLegs;
     bool dep=r->departureAirport.ident[0] || r->departure[0];
     bool app=r->approach.type!=FsApproachProcedureType_None;
@@ -60,6 +68,7 @@ static void readRoute(const char* args, unsigned size, void*) {
         }
         for(int j=0;j<n;++j) {
             const auto& l=r->enrouteLegs[j];
+            altitude=l.altitude;
             if (l.type==FsEnrouteLegType_Normal) {
                 fix(l.fixIcao,"LEG",l.name,l.via,nullptr,nullptr,"0");
                 continue;
@@ -75,6 +84,7 @@ static void readRoute(const char* args, unsigned size, void*) {
             emit(i++,count,line);
         }
         if (arr) {
+            altitude={};
             strcpy(detail,"0");
             if(app || r->approachVisualPattern.pattern || r->approachTransition[0] || r->destinationRunway.number!=FsRunwayIdentifierNumber_None)
                 snprintf(detail,sizeof detail,"APP:%d:%d:%d:%s:%s:%d:%d:%d",int(r->approach.type),

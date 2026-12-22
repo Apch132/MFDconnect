@@ -10,6 +10,9 @@ _build/
 bld/
 [Dd]ebug/
 [Rr]elease/
+# Publication notes for a numbered release live under docs/release.
+!docs/release/
+!docs/release/**
 x64/
 x86/
 [Aa][Rr][Mm]/

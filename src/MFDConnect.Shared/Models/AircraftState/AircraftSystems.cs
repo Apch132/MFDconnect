@@ -115,7 +115,9 @@ public sealed record AircraftRadios(
     Telemetry.TelemetryValue<double> Nav2StandbyMhz = default,
     Telemetry.TelemetryValue<bool> TransponderIdent = default,
     Telemetry.TelemetryValue<bool> NavHasDme = default,
-    Telemetry.TelemetryValue<int> NavToFrom = default);
+    Telemetry.TelemetryValue<int> NavToFrom = default,
+    Telemetry.TelemetryValue<double> GpsCdiNeedle = default,
+    Telemetry.TelemetryValue<double> GpsNextLatitude = default, Telemetry.TelemetryValue<double> GpsNextLongitude = default);
 
 public sealed record AircraftLighting(
     Telemetry.TelemetryValue<bool> Navigation,

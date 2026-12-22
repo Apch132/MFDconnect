@@ -10,7 +10,7 @@ public sealed class MfdUiDoctrine0160Tests
     [Fact]
     public void ProductInfo_Is_0_16_0()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class MfdUiDoctrine0160Tests
     public void Documentation_Index_Tracks_Mfd_Design()
     {
         var text = File.ReadAllText(Path.Combine(FindRepoRoot(), "docs", "README.md"));
-        Assert.Contains("1.0.0", text, StringComparison.Ordinal);
+        Assert.Contains("2.0.0", text, StringComparison.Ordinal);
         Assert.Contains("768 × 768", text, StringComparison.Ordinal);
         Assert.Contains("Doctrine/mfd-design.md", text, StringComparison.Ordinal);
     }

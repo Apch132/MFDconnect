@@ -17,7 +17,7 @@ public sealed class BuilderPersistence0121Tests
     [Fact]
     public void ProductInfo_Is_0_12_1()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -442,13 +442,21 @@ public sealed class BuilderPersistence0121Tests
         var definition = DefaultBuilderDefinitionFactory.Create();
         var validation = new BuilderDefinitionValidator().Validate(definition);
         Assert.True(validation.IsValid, string.Join("; ", validation.Issues.Select(i => i.Code)));
-        Assert.Equal(Enum.GetValues<MfdPageKey>().Length, definition.Pages.Count);
+        Assert.Equal(BuilderRuntimePageKeys.OwnedByDefaultBuilder().Length, definition.Pages.Count);
+        Assert.All(
+            BuilderRuntimePageKeys.CivilOnly,
+            key => Assert.DoesNotContain(definition.Pages, p => p.RuntimePageKey == key));
 
         using var dir = TempDir.Create();
         var store = new FileBuilderDefinitionStore(Path.Combine(dir.Path, "builder.json"));
         await store.SaveAsync(definition);
         var reload = await store.LoadAsync();
         Assert.Equal(BuilderDefinitionStoreLoadStatus.Loaded, reload.Status);
+        Assert.NotNull(reload.Definition);
+        Assert.Equal(definition.Pages.Count, reload.Definition!.Pages.Count);
+        Assert.All(
+            BuilderRuntimePageKeys.CivilOnly,
+            key => Assert.DoesNotContain(reload.Definition.Pages, p => p.RuntimePageKey == key));
     }
 
     private static BuilderDefinition CreateDefinitionWithSubPages()

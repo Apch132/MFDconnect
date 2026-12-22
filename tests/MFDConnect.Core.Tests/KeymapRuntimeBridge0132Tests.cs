@@ -38,7 +38,7 @@ public sealed class KeymapRuntimeBridge0132Tests
     [Fact]
     public void ProductInfo_Is_0_13_2()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -252,6 +252,7 @@ public sealed class KeymapRuntimeBridge0132Tests
         Assert.Equal(KeymapDispatchStatus.ObservedOnly, harness.Bridge.Diagnostics.LastDispatchStatus);
         Assert.Equal(CarrierAceControlIds.SideSwitch, harness.Bridge.Diagnostics.LastPhysicalInputId);
         Assert.Equal("Position1", harness.Bridge.Diagnostics.LastInputValue);
+        Assert.Equal(MfdPageKey.Home, harness.Navigation.CurrentPage);
     }
 
     [Fact]

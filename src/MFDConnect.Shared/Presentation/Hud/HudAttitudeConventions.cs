@@ -24,6 +24,10 @@ public static class HudAttitudeConventions
     /// </summary>
     public static double AttitudeRotateDegrees(double rawBankDegrees) => rawBankDegrees;
 
+    /// <summary>Shortest signed rotation from one bank angle to another, in degrees.</summary>
+    public static double ShortestBankDeltaDegrees(double from, double to) =>
+        Math.IEEERemainder(to - from, 360d);
+
     /// <summary>
     /// Pitch-ladder mark Y relative to the horizon line, expressed in pilot degrees (up positive).
     /// Positive climb marks sit above the horizon (−Y on screen); dive marks sit below (+Y).

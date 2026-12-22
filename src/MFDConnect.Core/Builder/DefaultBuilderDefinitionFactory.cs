@@ -68,6 +68,7 @@ public static class DefaultBuilderDefinitionFactory
             Local("action.engine.4", "ENG4", MfdNavigationFunctionIds.Engine4, MfdNavigationFunctionIds.Engine4),
             Local("action.engine.systems", "SYS", MfdNavigationFunctionIds.EngineSystems, MfdNavigationFunctionIds.EngineSystems),
             // Preserve the historic focus action for stored definitions.
+            Local("action.hud.flir", "FLIR", HudActionIds.Flir, MfdNavigationFunctionIds.HudFlir),
             Local("action.hud.refresh", "REFRESH", "hud.refresh-chrome"),
             LocalOption("action.engine.focus", "FOCUS", "engine.cycle-focus", stateKey: "engine.focus"),
 
@@ -239,7 +240,8 @@ public static class DefaultBuilderDefinitionFactory
         Page("page.hud", "HUD", "HUD", 1, MfdPageKey.Hud, MfdPageFamily.Action,
             widgetKind: BuilderWidgetKind.TelemetryPanel,
             osb: WithChrome(
-                Osb("ctx.left1", BuilderOsbEdge.Left, 1, "REFRESH", "action.hud.refresh"))),
+                Osb("ctx.left1", BuilderOsbEdge.Left, 1, "REFRESH", "action.hud.refresh"),
+                Osb("ctx.bottom5", BuilderOsbEdge.Bottom, 5, "FLIR", "action.hud.flir"))),
         Page("page.engine", "ENGINE", "ENGINE", 2, MfdPageKey.Engine, MfdPageFamily.Action,
             widgetKind: BuilderWidgetKind.SystemsPanel,
             osb: WithChrome(

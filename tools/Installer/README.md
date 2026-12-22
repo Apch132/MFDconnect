@@ -7,11 +7,11 @@ MFDConnect uses an unsigned NSIS x64 setup. Install or update from the official 
 - Windows x64 is required; the installer checks for build 17763 or newer. Use a supported Windows release.
 - The .NET and Windows App SDK runtimes are included. Visual C++ x64 and WebView2 Evergreen are checked separately and, if missing, offered for download from Microsoft. Internet access and administrator approval for Visual C++ may be required.
 - The program installs per user to `%LOCALAPPDATA%/Programs/MFDConnect`. No MSFS SDK installation is required on the target PC.
-- Repeat setup to repair the same version or install a newer version. Downgrades and unrecognized existing directories are rejected. The new payload is staged and verified before replacement.
+- Repeat setup to repair the same version or install a newer version. A 2.0.0 setup accepts an existing 1.0.0 installation and replaces the program files. Downgrades and unrecognized existing directories are rejected. The new payload is staged and verified before replacement. Profiles, Layout / Key Bindings, `civil-display.json` and other files in `%LOCALAPPDATA%\MFDConnect` are not removed.
 - Uninstall from Windows Settings. Application settings in `%LOCALAPPDATA%/MFDConnect`, MSFS Community packages and external runtimes are not removed. Unknown or modified files may be retained for inspection.
 - FPL and CHK Community installation/update is performed explicitly in Launcher Settings; checklist availability depends on the aircraft and synchronization is one-way.
 
-The reference PC has passed installation, same-version reinstallation and uninstall checks. Clean Windows, upgrades between distinct versions and failure rollback require additional qualification.
+The reference PC passed 1.0.0 installation, same-version reinstallation and uninstall checks. A Windows VM also passed the real Launcher/supervisor/NSIS same-version 2.0.0 reinstall. Clean Windows, the 1.0.0 to 2.0.0 upgrade, download from a genuinely newer public release and failure rollback remain unqualified end to end. Back up user settings before migrating.
 
 ## Build from source
 
@@ -25,6 +25,8 @@ winget install --id NSIS.NSIS -e
 Skip the NSIS installation command if already installed. An explicit compiler path can be supplied with `-MakeNsis`. The build uses a fresh isolated Release directory and preserves the complete WinUI resource tree.
 
 Outputs: `artifacts/InstallerPublic/<timestamp>/MFDConnect-<version>-x64-Setup.exe`, `release-audit.json`, `payload-inventory.csv`, `SHA256SUMS.txt` and dependency evidence. No automatic upload, signing or license clearance occurs. The audit field `RedistributionCleared` remains false.
+
+Each public GitHub release from 2.0.0 onward must publish both `MFDConnect-<version>-x64-Setup.exe` and `SHA256SUMS.txt`. The in-app updater reads only `https://github.com/Apch132/MFDconnect` and refuses a draft, a prerelease, a mismatched installer name, a foreign download URL, or a missing digest. An older public release without `SHA256SUMS.txt` does not block the up-to-date state when the installed version is already newer. A newer release without a valid digest cannot be installed. The published setup also contains `Update-Supervisor.ps1`, `Update-SupervisorLib.ps1` and `Prerequisites.ps1`, which the Launcher copies to `%LOCALAPPDATA%\MFDConnect\Updates` before an automatic install. One supervisor runs at a time (exclusive handle on `supervisor.lock`). It starts setup only with a single-use, expiring authorization written by the Launcher as it closes, and exits with 0 installed, 2 Launcher stayed open, 3 integrity, 4 version, 5 setup still running, 6 another supervisor, 7 cancelled or unauthorized, 8 another setup. The supervisor compares the installed product version numerically, records the result in `last-install.json`, and does not close a running MFD session. SHA-256 is not a digital signature. The setup remains unsigned.
 
 ## Prerequisites and recovery
 

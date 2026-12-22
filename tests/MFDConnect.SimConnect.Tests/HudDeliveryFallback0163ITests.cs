@@ -12,7 +12,7 @@ public sealed class HudDeliveryFallback0163ITests
     [Fact]
     public void ProductInfo_Is_0_16_3_10()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

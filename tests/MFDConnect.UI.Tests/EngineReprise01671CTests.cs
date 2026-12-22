@@ -19,7 +19,7 @@ public sealed class EngineReprise01671CTests
     [Fact]
     public void ProductInfo_Is_0_16_7_4()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     // ---- VISUAL: the four layouts exist and carry their structuring elements ------------------

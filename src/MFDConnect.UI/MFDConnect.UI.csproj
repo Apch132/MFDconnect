@@ -12,6 +12,7 @@
     <EmbeddedResource Include="Assets/Hardware/ddi-front.png" LogicalName="MFDConnect.Ddi.png" />
     <EmbeddedResource Include="Assets\Launcher\*.*" LogicalName="MFDConnect.Launcher.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Engine\*.jpg" LogicalName="MFDConnect.Engine.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Fluids/Fittings.bgra.gz" LogicalName="MFDConnect.Fluids.Fittings" />
     <Content Include="Assets\Map\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

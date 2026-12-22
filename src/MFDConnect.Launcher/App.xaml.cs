@@ -58,6 +58,9 @@ public partial class App : Application
         var launcherView = _services.GetRequiredService<LauncherView>();
 
         _window = new MainWindow(launcherView);
+        var updateHost = _services.GetRequiredService<MFDConnect.Integrations.Updates.LauncherUpdateHost>();
+        updateHost.Dispatch = action => _window.DispatcherQueue.TryEnqueue(() => action());
+        updateHost.Exit = () => _window.Close();
         _window.Closed += OnMainWindowClosed;
         _window.Activate();
     }
@@ -99,7 +102,8 @@ public partial class App : Application
             }
 
             await _services.GetRequiredService<SimConnect.Efb.EfbHost>().StopAsync();
-            _services.Dispose();
+            // Some singletons are only IAsyncDisposable; a synchronous Dispose throws and ends the process.
+            await _services.DisposeAsync();
             _services = null;
         }
     }

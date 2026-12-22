@@ -568,6 +568,12 @@ public sealed class SimVarCatalog : ISimVarCatalog
         // --- Navigation ---
         list.AddRange(
         [
+            Def(SimVarIds.GpsDrivesNav1, "GPS DRIVES NAV1", "bool", SimVarValueKind.Bool,
+                SimVarFunctionalGroup.Navigation, SimVarCollectionCadence.Normal,
+                optional: true, "Source for the NAV1 indicator."),
+            Def(SimVarIds.GpsCdiNeedle, "GPS CDI NEEDLE", "number", SimVarValueKind.Double,
+                SimVarFunctionalGroup.Navigation, SimVarCollectionCadence.Normal,
+                optional: true, "GPS-scaled lateral deflection (-127 to 127)."),
             Def(SimVarIds.GpsWpNextId, "GPS WP NEXT ID", string.Empty, SimVarValueKind.String,
                 SimVarFunctionalGroup.Navigation, SimVarCollectionCadence.Slow,
                 optional: true, "Next GPS waypoint."),

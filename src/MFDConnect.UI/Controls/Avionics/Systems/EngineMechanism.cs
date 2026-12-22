@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using MFDConnect.Shared.Models.Mfd;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -39,9 +40,66 @@ internal sealed class EngineMechanism
         }
         return image;
     }
+    // Unpack a private CIV copy. Flood only through the exterior matte so
+    // black internal blades keep their opacity. PixelBuffer is premultiplied BGRA.
+    [ThreadStatic] private static Dictionary<string, WeakReference<WriteableBitmap>>? _civil;
+    private static ImageSource Transparent(string name)
+    {
+        _civil ??= new();
+        if (_civil.TryGetValue(name, out var weak) && weak.TryGetTarget(out var existing)) return existing;
+        try
+        {
+            using var stream = typeof(EngineMechanism).Assembly
+                .GetManifestResourceStream($"MFDConnect.Engine.{name}.jpg") ?? throw new InvalidDataException(name);
+            using var input = stream.AsRandomAccessStream();
+            var copy = new WriteableBitmap(1, 1);
+            copy.SetSource(input);
+            int w = copy.PixelWidth, h = copy.PixelHeight;
+            using var buffer = copy.PixelBuffer.AsStream();
+            byte[] pixels = new byte[checked(w * h * 4)];
+            buffer.ReadExactly(pixels);
+            ClearExterior(pixels, w, h);
+            buffer.Position = 0;
+            buffer.Write(pixels);
+            copy.Invalidate();
+            _civil[name] = new(copy);
+            return copy;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError($"CIV texture {name}: {ex}");
+            return new WriteableBitmap(1, 1);
+        }
+    }
+
+    internal static void ClearExterior(byte[] pixels, int w, int h)
+    {
+        var queue = new Queue<int>();
+        void Visit(int index)
+        {
+            int k = index * 4;
+            if (pixels[k+3] != 255) return;
+            int peak = Math.Max(pixels[k], Math.Max(pixels[k+1], pixels[k+2]));
+            if (peak > 30) return;
+            int alpha = Math.Clamp((peak - 9) * 255 / 21, 0, 254);
+            pixels[k+3] = (byte)alpha;
+            for (int c = k; c < k+3; c++) pixels[c] = (byte)Math.Min(alpha, pixels[c]);
+            queue.Enqueue(index);
+        }
+        for (int x=0; x<w; x++) { Visit(x); Visit((h-1)*w+x); }
+        for (int y=0; y<h; y++) { Visit(y*w); Visit(y*w+w-1); }
+        while (queue.TryDequeue(out var i))
+        {
+            if (i%w > 0) Visit(i-1);
+            if (i%w < w-1) Visit(i+1);
+            if (i>=w) Visit(i-w);
+            if (i<w*(h-1)) Visit(i+w);
+        }
+    }
+
     private readonly Canvas _model = new() { Width = 1160, Height = 580 };
     private readonly PropulsionFamily _family;
-    private readonly BitmapImage[] _frames;
+    private readonly ImageSource[] _frames;
     private readonly Image _low = new(), _high = new();
     private readonly Rotor? _prop, _rotor, _second;
     private readonly Canvas _thermal = new(), _combustion = new(), _plume = new(), _fire = new();
@@ -54,7 +112,7 @@ internal sealed class EngineMechanism
     private double _lpRate, _hpRate;
     private double _phaseLow, _phaseHigh, _heat, _boost, _clock;
 
-    internal EngineMechanism(Canvas host, PropulsionFamily family)
+    internal EngineMechanism(Canvas host, PropulsionFamily family, bool civil = false)
     {
         _family = family;
         bool jet = family == PropulsionFamily.Jet, tp = family == PropulsionFamily.Turboprop;
@@ -67,8 +125,9 @@ internal sealed class EngineMechanism
         double scale = jet ? .51 : tp ? .528 : family == PropulsionFamily.Piston ? .519 : .487;
         _model.RenderTransform = new ScaleTransform { ScaleX = scale, ScaleY = scale };
         Add(viewport, _model, (jet ? 350 : family == PropulsionFamily.Helicopter ? 368 : 384) - 68 - 580 * scale, 150 - 290 * scale);
-        _frames = jet || tp ? Enumerable.Range(0, 8).Select(i => Load((jet ? "jet" : "prop") + i)).ToArray()
-            : [Load(family == PropulsionFamily.Piston ? "piston" : "heli")];
+        ImageSource Frame(string name) => civil ? Transparent(name) : Load(name);
+        _frames = jet || tp ? Enumerable.Range(0, 8).Select(i => Frame((jet ? "jet" : "prop") + i)).ToArray()
+            : [Frame(family == PropulsionFamily.Piston ? "piston" : "heli")];
         foreach (var img in new[] { _low, _high })
         {
             img.Width = 1160; img.Height = 580; img.Stretch = Stretch.Fill;
@@ -322,3 +381,4 @@ internal sealed class EngineMechanism
         }
     }
 }
+

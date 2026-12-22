@@ -61,12 +61,26 @@ public sealed partial class LauncherSettingsPage : Page
     public LauncherSettingsPage(HardwarePageViewModel viewModel, LauncherPreferences preferences,
         IAircraftIconStore? icons = null, IAircraftStateService? aircraft = null,
         IMapProjectionService? projection = null, ILauncherConfigurationService? config = null,
-        IEfbInstaller? installer = null, IEfbStatus? efb = null, INativeChecklistSource? chk = null)
+        IEfbInstaller? installer = null, IEfbStatus? efb = null, INativeChecklistSource? chk = null,
+        ISoftwareUpdateService? updates = null)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         (_icons, _aircraft, _projection, _config) = (icons, aircraft, projection, config);
         InitializeComponent();
+        var selector = MFDConnect.Core.Navigation.CivilSettings.Current;
+        ModeSync.SelectedIndex = selector.Synchronized ? 1 : 0;
+        ModeSync.SelectionChanged += (_, _) =>
+        {
+            if (ModeSync.SelectedIndex < 0 || selector.Synchronized == (ModeSync.SelectedIndex == 1)) return;
+            if (!selector.Configure(ModeSync.SelectedIndex == 1))
+            {
+                ModeSync.SelectedIndex = selector.Synchronized ? 1 : 0;
+                ModeSync.Header = "MIL / CIV Mode Synchronization · Save failed";
+            }
+        };
         _preferences = preferences;
+        _updates = updates;
+        BindUpdateOptions();
         SizeChanged += (_, _) => ArrangeSettings();
         Loaded += (_, _) => Describe();
         Symbols.IsExpanded = true;
@@ -84,6 +98,43 @@ public sealed partial class LauncherSettingsPage : Page
     }
 
     public HardwarePageViewModel ViewModel { get; }
+    private readonly ISoftwareUpdateService? _updates;
+    private bool _bindingUpdates;
+
+    private void BindUpdateOptions()
+    {
+        if (_updates == null) return;
+        _bindingUpdates = true;
+        var prefs = _updates.Preferences;
+        AutoCheck.IsOn = prefs.AutoCheck;
+        AutoDownload.IsOn = prefs.AutoDownload;
+        AutoInstall.IsOn = prefs.AutoInstall;
+        AutoDownload.IsEnabled = prefs.AutoCheck;
+        AutoInstall.IsEnabled = prefs.AutoDownload;
+        UpdateStatus.Text = _updates.Snapshot.Detail;
+        _bindingUpdates = false;
+    }
+
+    private void UpdateOption_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_bindingUpdates || _updates == null) return;
+        _updates.SetPreferences(new(AutoCheck.IsOn, AutoDownload.IsOn, AutoInstall.IsOn));
+        BindUpdateOptions();
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updates == null) return;
+        CheckUpdates.IsEnabled = false;
+        try
+        {
+            await _updates.CheckAsync(true);
+            UpdateStatus.Text = _updates.Snapshot.Detail;
+            if (_updates.Snapshot.Lamp == MFDConnect.Shared.Updates.UpdateLampState.UpdateAvailable)
+                _updates.OpenPanel();
+        }
+        finally { CheckUpdates.IsEnabled = true; }
+    }
 
     private readonly IAircraftIconStore? _icons;
     private readonly IAircraftStateService? _aircraft;

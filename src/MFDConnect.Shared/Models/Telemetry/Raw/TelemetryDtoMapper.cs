@@ -194,7 +194,9 @@ internal static class TelemetryDtoMapper
                 MapCell(systems.Nav2StandbyMhz),
                 MapCell(systems.TransponderIdent),
                 MapCell(systems.NavHasDme),
-                MapCell(systems.NavToFrom)),
+                MapCell(systems.NavToFrom),
+                MapCell(OrAbsent(systems.GpsCdiNeedle)),
+                MapCell(OrAbsent(systems.GpsNextLatitude)), MapCell(OrAbsent(systems.GpsNextLongitude))),
             Lighting: new AircraftLightingSystems(
                 MapCell(systems.LightNavigation),
                 MapCell(systems.LightBeacon),

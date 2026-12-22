@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace MFDConnect.SimConnect.Efb;
 
 internal readonly record struct Fix(char Type,string Ident,string Region,string Airport);
-internal readonly record struct Geo(double Lat,double Lon)
+internal readonly record struct Geo(double Lat,double Lon,double? ElevationFeet=null)
 {
     internal bool Valid => Math.Abs(Lat)<=90 && Math.Abs(Lon)<=180;
 }
@@ -72,7 +72,10 @@ internal sealed partial class EfbConnection
         {
             string root=fix.Type switch { 'A'=>"AIRPORT",'N'=>"NDB",'V'=>"VOR",_=>"WAYPOINT" };
             string prefix=fix.Type=='V' ? "VOR_" : "";
-            foreach (var field in new[]{"OPEN "+root,prefix+"LATITUDE",prefix+"LONGITUDE","CLOSE "+root})
+            var fields=new List<string>{"OPEN "+root,prefix+"LATITUDE",prefix+"LONGITUDE"};
+            if(fix.Type=='A') fields.Add("ALTITUDE");
+            fields.Add("CLOSE "+root);
+            foreach (var field in fields)
                 Sent(SimConnect_AddToFacilityDefinition(_handle,def,field),"definition");
             _defined.Add(fix.Type);
         }

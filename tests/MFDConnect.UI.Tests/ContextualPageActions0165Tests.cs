@@ -19,7 +19,7 @@ public sealed class ContextualPageActions0165Tests
     [Fact]
     public void ProductInfo_Is_0_16_5_0()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class ContextualPageActions0165Tests
     }
 
     [Fact]
-    public void HudStubs_Prepared_ButUnimplemented()
+    public void HudFlir_CyclesAndLeavesPreparedStubsUnimplemented()
     {
         using var provider = BuildProvider();
         var navigation = new MfdNavigationService(provider.GetRequiredService<IMfdPageFactory>());
@@ -162,8 +162,15 @@ public sealed class ContextualPageActions0165Tests
 
         Assert.True(navigation.Navigate(MfdPageKey.Hud));
         var actions = navigation.ContextualActions.ActiveActions;
-        Assert.Equal(4, actions.Count);
-        Assert.All(actions, a => Assert.False(a.IsImplemented));
+        Assert.Equal(5, actions.Count);
+        Assert.All(actions.Where(a => a.ActionId != HudActionIds.Flir), a => Assert.False(a.IsImplemented));
+        Assert.Equal(HudFlirMode.Off, hud.Flir);
+        foreach (var expected in new[] { "WHOT", "BHOT", "OFF", "WHOT", "BHOT", "OFF" })
+        {
+            Assert.True(navigation.ContextualActions.TryInvoke(HudActionIds.Flir));
+            Assert.Equal(expected, navigation.ContextualActions.ActiveActions
+                .Single(a => a.ActionId == HudActionIds.Flir).StateLabel);
+        }
         Assert.Contains(actions, a => a.ActionId == HudActionIds.Declutter);
         Assert.Contains(actions, a => a.ActionId == HudActionIds.Overlay);
         Assert.Contains(actions, a => a.ActionId == HudActionIds.Brightness);

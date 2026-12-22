@@ -16,7 +16,7 @@ public sealed class HomeReconstruction0164Tests
     [Fact]
     public void ProductInfo_Is_0_16_5_0()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

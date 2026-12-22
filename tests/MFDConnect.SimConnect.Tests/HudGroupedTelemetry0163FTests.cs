@@ -15,7 +15,7 @@ public sealed class HudGroupedTelemetry0163FTests
     [Fact]
     public void ProductInfo_Is_Current()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

@@ -2,6 +2,19 @@
 
 Reference HID assignments: GAIN 10/11, CONT 22/21 (up/down), SYM 33/32, DAY/NGT 43/44, BRT press 48, CCW 49, CW 50. Existing parser and rising-edge encoder logic unchanged. No writes to the simulator, HID output report or Windows monitor brightness.
 
+## MIL / CIV side switch
+
+The three-position side switch is the environment selector. See the [HID mapping](CARRIERACE-MFD-C-HID.md): down is HID 45, centre is HID 46, up is HID 47.
+
+- Down (HID 45) selects the civil environment and opens the civil PFD.
+- Up (HID 47) selects the military environment and opens military HOME.
+- Centre (HID 46) keeps the current page. It does not change MIL or CIV by itself.
+- At startup with the switch centred, each display restores its last environment, or MIL if none was stored.
+- The last environment is stored in `%LOCALAPPDATA%\MFDConnect\civil-display.json`.
+- Launcher Settings offers **Independent** or **Synchronized** MIL/CIV mode for multiple displays. Independent keeps each display's last choice. Synchronized applies one selection to every connected display.
+
+The switch mapping itself is unchanged from 1.0.0. Version 2.0.0 uses those positions to choose the MIL or CIV presentation.
+
 - BRT: software luminance, 5 percentage points per detent, 10–100%. Press toggles a black display veil, without stopping navigation, telemetry or HID input. Press again to wake.
 - DAY/NGT: independently adjustable day/night luminance presets (100% and 40% initially). This is a software day/night display preset, not a change of MAP basemap or a complete alternate native palette.
 - CONT: software contrast reduction by blending neutral gray over the rendered scene, 65–100%; not physical contrast calibration.

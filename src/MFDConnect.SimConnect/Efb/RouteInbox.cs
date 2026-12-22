@@ -30,9 +30,9 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
         return Pending = Guid.NewGuid().ToString("N");
     }
 
-    public static byte[] Encode(string nonce) =>
+    public static byte[] Encode(string nonce,bool version3=false) =>
         nonce.Length == 32 && nonce.All(char.IsAsciiHexDigitLower)
-            ? Encoding.ASCII.GetBytes(nonce + "\0") : throw new ArgumentException("Invalid nonce");
+            ? Encoding.ASCII.GetBytes(nonce + (version3 ? "3\0" : "\0")) : throw new ArgumentException("Invalid nonce");
 
     public void Clear(string reason)
     {
@@ -61,7 +61,7 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
         if (Pending == null || packet.Length > 1024) return;
         var a = packet.TrimEnd('\0').Split('|');
         if (a.Length < 2 || a[1] != Pending) return;
-        if (a[0] is not ("1" or "2")) { Clear("UPDATE REQUIRED"); return; }
+        if (a[0] is not ("1" or "2" or "3")) { Clear("UPDATE REQUIRED"); return; }
         if (a.Length != 5 || !int.TryParse(a[2], out var i) || !int.TryParse(a[3], out var count)
             || count is < 1 or > 258 || i < 0 || i >= count || (_parts != null && _wireVersion != a[0]))
         { Clear("INVALID"); return; }
@@ -129,6 +129,18 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
         var fixes = new List<MapWaypointItem>();
         var run = new List<MapFlightPlanPoint>();
         var gaps = new List<string>();
+        var ordered = new List<MapFlightPlanPoint>();
+        double? cruise=null;
+        static double? Altitude(string value)
+        {
+            if(value=="0:0") return null;
+            var pair=value.Split(':');
+            if(pair.Length!=2 || !int.TryParse(pair[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int alt))
+                throw new FormatException();
+            double feet=pair[0] switch {"1"=>alt, "2"=>alt*100d, _=>throw new FormatException()};
+            if(feet is <-2000 or >100000) throw new FormatException();
+            return feet;
+        }
         void Break()
         {
             if (run.Count > 1) segments.Add(new(segments.Count + 1, [..run]));
@@ -137,13 +149,29 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
         Legs = _complete!.Length;
         for (int n=0; n<Legs; n++)
         {
-            var fields = _complete[n]!.Split(',');
+            var parts=_complete[n]!.Split(';');
+            double? altitude=null;
+            if(Version=="3")
+            {
+                if(parts.Length!=3) throw new FormatException();
+                altitude=Altitude(parts[1]);
+                var height=Altitude(parts[2]);
+                if(n>0 && height!=cruise) throw new FormatException();
+                cruise=height;
+            }
+            else if(parts.Length!=1) throw new FormatException();
+            var fields = parts[0].Split(',');
+            var key=$"efb-{n}";
+            void Missing(string? ident,string? role=null,string? proc=null,string? type=null) =>
+                ordered.Add(new(key,double.NaN,double.NaN,ident,type,n)
+                    {Role=role,Procedure=proc,PlannedAltitudeFeet=altitude});
             if (fields[0] == "GAP" && fields.Length >= 2)
             {
                 gaps.Add(fields[1] is "DEP" or "ARR" or "FIX" ? fields[1] : "OTHER");
-                Break(); continue;
+                Missing("DISCONTINUITY"); Break(); continue;
             }
             string? name=null;
+            string? role=null,procedure=null;
             string type="EFB";
             Geo point;
             bool breakAfter=false;
@@ -157,13 +185,15 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
                     if (Text(fields[4]).Length>0) { gaps.Add("AIRWAY"); Break(); }
                 }
             }
-            else if (Version=="2" && fields[0]=="FIX" && fields.Length==11 && fields[1].Length==1)
+            else if (Version is "2" or "3" && fields[0]=="FIX" && fields.Length==11 && fields[1].Length==1)
             {
                 var fix=new Fix(fields[1][0],Text(fields[2]),Text(fields[3]),Text(fields[4]));
                 name=fix.Ident.Length>0 ? fix.Ident : Text(fields[5]);
                 type=fix.Type.ToString();
                 if (Text(fields[6]).Length!=0) { gaps.Add("AIRWAY"); Break(); }
                 if (fields[7] is not ("DEP" or "ARR" or "LEG")) throw new FormatException();
+                role=fields[7]; procedure=Text(fields[8]);
+                if(procedure.Length==0) procedure=null;
                 if (fields[8].Length+fields[9].Length>0 ||
                     (fields[10]!="0" && !IsRunwayOnly(fix,fields[7],fields[10])))
                 {
@@ -171,18 +201,20 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
                     if (fields[7]=="DEP") breakAfter=true;
                     else Break();
                 }
-                if (Resolver.Lookup(fix) is not Geo match) { gaps.Add("UNRESOLVED"); Break(); continue; }
+                if (Resolver.Lookup(fix) is not Geo match) { gaps.Add("UNRESOLVED"); Missing(name,role,procedure,type); Break(); continue; }
                 point=match;
             }
-            else if (Version=="2" && fields[0]=="PBD" && fields.Length==9)
+            else if (Version is "2" or "3" && fields[0]=="PBD" && fields.Length==9)
             {
-                gaps.Add("PBD"); Break(); continue;
+                gaps.Add("PBD"); Missing(Text(fields[7]),"LEG"); Break(); continue;
             }
             else throw new FormatException();
             if (!point.Valid) throw new FormatException();
-            var key=$"efb-{n}";
             fixes.Add(new(key,point.Lat,point.Lon,name,type));
-            run.Add(new(key,point.Lat,point.Lon,name,type,n));
+            var item=new MapFlightPlanPoint(key,point.Lat,point.Lon,name,type,n)
+                {Role=role,Procedure=procedure,PlannedAltitudeFeet=altitude,FieldElevationFeet=point.ElevationFeet};
+            ordered.Add(item);
+            run.Add(item);
             if (breakAfter) Break();
         }
         Break();
@@ -192,6 +224,6 @@ public sealed class RouteInbox(IEfbMapSink target, TimeProvider clock)
         var canonical = Version + "|" + string.Join('|',_complete) + "|" + Resolved;
         if (_last == canonical) return;
         _last = canonical;
-        target.ReplaceRoute(segments,fixes,Status);
+        target.ReplaceRoute(segments,fixes,Status,ordered,cruise);
     }
 }

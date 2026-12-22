@@ -10,7 +10,7 @@ public sealed class AnimatedSystemsDoctrine01670Tests
     [Fact]
     public void ProductInfo_Is_0_16_7_1()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class AnimatedSystemsDoctrine01670Tests
     public void Documentation_Index_Tracks_Engine_And_Design_Contracts()
     {
         var text = File.ReadAllText(Path.Combine(FindRepoRoot(), "docs", "README.md"));
-        Assert.Contains("1.0.0", text, StringComparison.Ordinal);
+        Assert.Contains("2.0.0", text, StringComparison.Ordinal);
         Assert.Contains("engine.md", text, StringComparison.Ordinal);
         Assert.Contains("Doctrine/animated-systems.md", text, StringComparison.Ordinal);
         Assert.Contains("shared presentation contracts", text, StringComparison.Ordinal);

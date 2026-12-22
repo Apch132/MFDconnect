@@ -25,7 +25,7 @@ public sealed class CorePagesFreeze0105Tests
     [Fact]
     public void ProductInfo_Is_0_10_5()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -34,7 +34,17 @@ public sealed class CorePagesFreeze0105Tests
         Assert.Equal(5, Module010Pages.Distinct().Count());
         Assert.Equal(11, (int)MfdPageKey.Environment);
         Assert.Equal(15, (int)MfdPageKey.Hardware);
-        Assert.Equal(17, Enum.GetValues<MfdPageKey>().Length);
+        Assert.Equal(16, (int)MfdPageKey.Radar);
+
+        // V2 civil presentation keys keep the persisted Waypoints identity (NRST).
+        Assert.Equal(17, (int)MfdPageKey.FlightPlan);
+        Assert.Equal(18, (int)MfdPageKey.Waypoints);
+        Assert.Equal(19, (int)MfdPageKey.Systems);
+        Assert.Equal(20, (int)MfdPageKey.Performance);
+
+        var values = Enum.GetValues<MfdPageKey>();
+        Assert.Equal(values.Length, values.Distinct().Count());
+        Assert.Equal(Enumerable.Range(0, values.Length), values.Select(k => (int)k).OrderBy(v => v));
     }
 
     [Fact]

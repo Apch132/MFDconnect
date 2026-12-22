@@ -28,7 +28,10 @@ public sealed class BuilderArchitecture0120Tests
         Assert.Equal(0, result.ErrorCount);
         Assert.Equal(DefaultBuilderDefinitionFactory.DefinitionStableId, definition.Id.Value);
         Assert.Equal(DefaultBuilderDefinitionFactory.RootPageId, definition.RootPageId.Value);
-        Assert.Equal(Enum.GetValues<MfdPageKey>().Length, definition.Pages.Count);
+        Assert.Equal(BuilderRuntimePageKeys.OwnedByDefaultBuilder().Length, definition.Pages.Count);
+        Assert.All(
+            BuilderRuntimePageKeys.CivilOnly,
+            key => Assert.DoesNotContain(definition.Pages, p => p.RuntimePageKey == key));
     }
 
     [Fact]
@@ -41,8 +44,11 @@ public sealed class BuilderArchitecture0120Tests
             .Select(k => k!.Value)
             .ToArray();
 
-        Assert.Equal(Enum.GetValues<MfdPageKey>().Length, keys.Length);
+        var expected = BuilderRuntimePageKeys.OwnedByDefaultBuilder();
+        Assert.Equal(expected.Length, keys.Length);
         Assert.Equal(keys.Length, keys.Distinct().Count());
+        Assert.Equal(expected.OrderBy(k => k), keys.OrderBy(k => k));
+        Assert.All(BuilderRuntimePageKeys.CivilOnly, key => Assert.DoesNotContain(key, keys));
     }
 
     [Fact]

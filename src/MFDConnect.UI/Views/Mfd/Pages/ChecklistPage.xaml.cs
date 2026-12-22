@@ -5,7 +5,7 @@ namespace MFDConnect.UI.Views.Mfd.Pages;
 
 public sealed partial class ChecklistPage : Page
 {
-    public ChecklistPage(ChecklistPageViewModel viewModel)
+    public ChecklistPage(ChecklistPageViewModel viewModel, Func<bool>? civil = null)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
@@ -13,8 +13,9 @@ public sealed partial class ChecklistPage : Page
         Unloaded += (_, _) => ViewModel.Detach();
         _ = new MFDConnect.UI.Controls.Avionics.Systems.InstrumentSurface(InstrumentLayer, () =>
             new("CHKL", ViewModel.SectionLabel, ViewModel.SourceLabel, ViewModel.StatusLabel,
-                ViewModel.Rows));
+                ViewModel.Rows), civil);
     }
 
     public ChecklistPageViewModel ViewModel { get; }
 }
+

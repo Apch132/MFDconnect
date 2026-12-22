@@ -125,7 +125,10 @@ internal sealed record SimConnectSystemsSample(
     double BatteryLoad = double.NaN,
     double BrakeLeftPct = double.NaN,
     double BrakeRightPct = double.NaN,
-    double HydraulicReservoirPct = double.NaN);
+    double HydraulicReservoirPct = double.NaN,
+    bool? GpsDrivesNav1 = null,
+    double GpsCdiNeedle = double.NaN,
+    double GpsNextLatitude = double.NaN, double GpsNextLongitude = double.NaN);
 
 /// <summary>
 /// Projects a <see cref="SimConnectCatalogValueBag"/> into a typed systems sample
@@ -250,7 +253,11 @@ internal static class SimConnectSystemsProjector
             BatteryLoad: ReadDouble(bag, SimVarIds.ElectricalBatteryLoad),
             BrakeLeftPct: ReadDouble(bag, SimVarIds.BrakeLeftPct),
             BrakeRightPct: ReadDouble(bag, SimVarIds.BrakeRightPct),
-            HydraulicReservoirPct: ReadDouble(bag, SimVarIds.HydraulicReservoirPct));
+            HydraulicReservoirPct: ReadDouble(bag, SimVarIds.HydraulicReservoirPct),
+            GpsDrivesNav1: ReadBool(bag, SimVarIds.GpsDrivesNav1),
+            GpsCdiNeedle: ReadDouble(bag, SimVarIds.GpsCdiNeedle),
+            GpsNextLatitude: ReadDouble(bag, SimVarIds.GpsWpNextLat),
+            GpsNextLongitude: ReadDouble(bag, SimVarIds.GpsWpNextLon));
     }
 
     /// <summary>

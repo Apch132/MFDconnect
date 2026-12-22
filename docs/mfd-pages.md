@@ -1,6 +1,6 @@
 # MFD pages — navigation and instruments
 
-The active product includes HOME, HUD, MAP, ENGINE, fuel, electrical, hydraulic, gear, radio, autopilot, HSI, environment, checklist, information, settings and hardware views. Use [ENGINE](engine.md), [MAP](map.md), [EFB](efb-bridge.md) and [Layout / Key Bindings](mfd-layout-builder.md) for current behavior. The following page contracts retain useful projection and routing details from earlier development. Historical page layouts and examples are not current screenshots or feature-completeness claims.
+The active product includes HOME, HUD, MAP, ENGINE, fuel, electrical, hydraulic, gear, radio, autopilot, HSI, environment, checklist, information, settings and hardware views. Version 2.0.0 also provides the civil PFD, FPL, NEAREST and civil system presentations, plus synthetic FLIR from the military HUD. Use [civil avionics](civil-avionics.md), [ENGINE](engine.md), [MAP](map.md), [EFB](efb-bridge.md) and [Layout / Key Bindings](mfd-layout-builder.md) for current behavior. The following page contracts retain useful projection and routing details from earlier development. Historical page layouts and examples are not current screenshots or feature-completeness claims.
 
 ### Runtime vs Builder navigation (012.5 — frozen)
 

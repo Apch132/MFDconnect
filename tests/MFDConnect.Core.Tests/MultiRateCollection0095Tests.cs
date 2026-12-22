@@ -17,7 +17,7 @@ public sealed class MultiRateCollection0095Tests
     [Fact]
     public void ProductInfo_Is_0_9_5()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class MultiRateCollection0095Tests
         services.AddMfdCore();
         using var provider = services.BuildServiceProvider();
         Assert.Same(SimVarIndexLimits.Default, provider.GetRequiredService<SimVarIndexLimits>());
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

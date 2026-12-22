@@ -38,6 +38,7 @@ public static class BuilderMigratedNavigationRoutes
     public static IReadOnlySet<string> ContextualFunctionIds { get; } =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
+            MfdNavigationFunctionIds.HudFlir,
             MfdNavigationFunctionIds.InfoOverview,
             MfdNavigationFunctionIds.InfoSession,
             MfdNavigationFunctionIds.InfoAircraft,

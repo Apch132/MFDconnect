@@ -101,7 +101,9 @@ public sealed class HudDisplayInterpolator
         return new HudSymbologyModel(
             HasAttitude: Alive("attitude"),
             PitchDegrees: V("attitude", m => m.PitchDegrees),
-            BankDegrees: V("attitude", m => m.BankDegrees),
+            BankDegrees: HasKey(to, "attitude")
+                ? LerpBank(from.BankDegrees, to.BankDegrees, a)
+                : from.BankDegrees,
             HasHeading: Alive("heading"),
             HeadingMagneticDegrees: HasKey(to, "heading")
                 ? LerpHeading(from.HeadingMagneticDegrees, to.HeadingMagneticDegrees, a)
@@ -148,6 +150,9 @@ public sealed class HudDisplayInterpolator
 
     private static double Lerp(double from, double to, double a) => from + ((to - from) * a);
 
+    private static double LerpBank(double from, double to, double a) =>
+        Math.IEEERemainder(from + (HudAttitudeConventions.ShortestBankDeltaDegrees(from, to) * a), 360d);
+
     private static double LerpHeading(double from, double to, double a)
     {
         var delta = ((to - from + 540d) % 360d) - 180d;
@@ -158,7 +163,7 @@ public sealed class HudDisplayInterpolator
     private static bool VisuallyEqual(HudSymbologyModel a, HudSymbologyModel b) =>
         a.HasAttitude == b.HasAttitude
         && Near(a.PitchDegrees, b.PitchDegrees, 0.05)
-        && Near(a.BankDegrees, b.BankDegrees, 0.05)
+        && Math.Abs(HudAttitudeConventions.ShortestBankDeltaDegrees(a.BankDegrees, b.BankDegrees)) < 0.05
         && a.HasHeading == b.HasHeading
         && Near(a.HeadingMagneticDegrees, b.HeadingMagneticDegrees, 0.1)
         && a.HasIas == b.HasIas

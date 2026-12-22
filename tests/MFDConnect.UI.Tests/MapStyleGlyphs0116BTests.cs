@@ -11,7 +11,7 @@ public sealed class MapStyleGlyphs0116BTests
     [Fact]
     public void ProductInfo_Is_0_12_5_1162()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

@@ -1,12 +1,14 @@
 # MFDConnect documentation
 
-Current development version: `1.0.0`. MFDConnect is a native Windows application for Microsoft Flight Simulator 2024 and compatible WINWING / WINCTRL MFD hardware with the D1 display. This index separates current user/developer references from reproducible technical investigations. Historical measurements and probe results are not release-wide guarantees.
+Current version: `2.0.0`. MFDConnect is a native Windows application for Microsoft Flight Simulator 2024 and compatible WINWING / WINCTRL MFD hardware with the D1 display. This index separates current user/developer references from reproducible technical investigations. Historical measurements and probe results are not release-wide guarantees.
 
 ## User and developer guides
 
 - [Launcher and configuration](launcher.md) — MFD, Tactical Kneeboard and Classic presentations, session controls, display association and settings.
+- [Civil avionics](civil-avionics.md) / [avionique civile](civil-avionics.fr.md) — MIL/CIV switch, PFD, SVS, FPL, NEAREST, civil systems and synthetic FLIR.
 - [MFD pages](mfd-pages.md), [ENGINE](engine.md), [map](map.md), [radar](radar.md), [traffic](traffic.md), [navigation aids](navaids.md).
 - [Hardware](hardware.md), [CarrierAce HID mapping](CARRIERACE-MFD-C-HID.md), [OSB layout](osb-layout.md), [physical controls](physical-controls.md), [display windows](display-windows.md).
+- [Changelog](../CHANGELOG.md), [2.0.0 patch notes](release/PATCH-NOTES-2.0.0.md), [French README](../README.fr.md).
 - [Layout builder](mfd-layout-builder.md), [keymap builder](keymap-builder.md), [builder](builder.md).
 - [SimConnect](simconnect.md), [telemetry catalogue](telemetry-catalog.csv), [physical acquisition](simconnect-physical.md), [aircraft state](aircraft-state.md).
 - [EFB Community bridge](efb-bridge.md), [aircraft icons](aircraft-icons.md).

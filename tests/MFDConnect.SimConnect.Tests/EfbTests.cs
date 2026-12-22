@@ -57,7 +57,7 @@ public sealed class EfbTests
         var current=inbox.Begin();
         inbox.Accept($"1|{old}|0|1|EMPTY");
         Assert.Equal(current,inbox.Pending);
-        inbox.Accept($"3|{current}|0|1|EMPTY");
+        inbox.Accept($"4|{current}|0|1|EMPTY");
         Assert.Equal("UPDATE REQUIRED",inbox.Status);
         var id=inbox.Begin();
         inbox.Accept($"1|{id}|0|2|LL,1,1");

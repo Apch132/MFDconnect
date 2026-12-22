@@ -10,7 +10,10 @@ using MFDConnect.Launcher.Display;
 using MFDConnect.Launcher.Runtime;
 using MFDConnect.Launcher.Threading;
 using MFDConnect.Persistence.DependencyInjection;
+using MFDConnect.Integrations.Updates;
 using MFDConnect.Shared.Contracts;
+using MFDConnect.UI.Updates;
+using MFDConnect.UI.ViewModels.Launcher;
 using MFDConnect.SimConnect.DependencyInjection;
 using MFDConnect.UI.DependencyInjection;
 
@@ -36,8 +39,25 @@ public static class ServiceRegistration
         services.AddMfdPersistence();
         services.AddMfdCore();
         services.AddMfdUi();
+        services.AddSingleton<SoftwareUpdatePreferences>();
+        services.AddSingleton<IIntegrityVerifier, Sha256Verifier>();
+        services.AddSingleton<IFreeSpaceProbe, DriveFreeSpaceProbe>();
+        services.AddSingleton<IReleaseClient>(_ => new GitHubReleaseClient());
+        services.AddSingleton<IUpdateDownloader>(sp => new GitHubAssetDownloader(
+            sp.GetRequiredService<IFreeSpaceProbe>(), sp.GetRequiredService<IIntegrityVerifier>()));
+        services.AddSingleton<LauncherUpdateHost>();
+        services.AddSingleton<IUpdateHost>(sp => sp.GetRequiredService<LauncherUpdateHost>());
+        services.AddSingleton<IInstallSupervisor>(sp => new NsisInstallSupervisor(
+            sp.GetRequiredService<IIntegrityVerifier>(),
+            sp.GetRequiredService<IUpdateHost>(),
+            Path.Combine(AppContext.BaseDirectory, "Update-Supervisor.ps1"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MFDConnect", "Updates")));
+        services.AddSingleton<ISoftwareUpdateService, SoftwareUpdateService>();
 
         // 006.7 — real SimConnect provider (set MFDCONNECT_TELEMETRY=Fake to keep Core Fake).
+        services.AddSingleton<MFDConnect.Core.Map.CivilAirportSource>();
+        services.AddSingleton<ICivilAirportSource>(sp=>sp.GetRequiredService<MFDConnect.Core.Map.CivilAirportSource>());
+        services.AddSingleton<ICivilAirportFeed>(sp=>sp.GetRequiredService<MFDConnect.Core.Map.CivilAirportSource>());
         services.UseMfdSimConnectTelemetry();
         services.AddSingleton<SimConnect.Efb.EfbHost>();
         services.AddSingleton<IEfbStatus>(sp=>sp.GetRequiredService<SimConnect.Efb.EfbHost>());

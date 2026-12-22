@@ -11,5 +11,8 @@
     VerticalAlignment="Stretch">
 
     <!-- Fixed 9 physical OSB label slots — positions never move; only text/visibility change. -->
-    <Grid x:Name="SlotsGrid" />
+    <Grid>
+        <Grid x:Name="SlotsGrid" />
+        <Canvas x:Name="CivilCanvas" Visibility="Collapsed" IsHitTestVisible="False" />
+    </Grid>
 </UserControl>

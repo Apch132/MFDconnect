@@ -132,12 +132,17 @@ public sealed class MapFlightPlanSource : IMapFlightPlanSource, IEfbMapSink
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ReplaceRoute(IReadOnlyList<MapFlightPlanSegment> segments, IReadOnlyList<MapWaypointItem> points, string status)
+    public void ReplaceRoute(IReadOnlyList<MapFlightPlanSegment> segments, IReadOnlyList<MapWaypointItem> points, string status) =>
+        ReplaceRoute(segments,points,status,segments.SelectMany(s=>s.Points).ToArray(),null);
+
+    public void ReplaceRoute(IReadOnlyList<MapFlightPlanSegment> segments, IReadOnlyList<MapWaypointItem> points,
+        string status,IReadOnlyList<MapFlightPlanPoint> ordered,double? cruiseAltitudeFeet)
     {
         lock (_gate)
         {
             var revision = ++_revision;
-            _flightPlan = new(segments.ToImmutableArray(), segments.Sum(s => s.Points.Length), segments.Count > 0, status, revision);
+            _flightPlan = new(segments.ToImmutableArray(), segments.Sum(s => s.Points.Length), segments.Count > 0, status, revision)
+            { OrderedPoints=ordered.ToImmutableArray(), CruiseAltitudeFeet=cruiseAltitudeFeet };
             _waypoints = new(points.ToImmutableArray(), points.Count > 0, status, revision);
         }
         Changed?.Invoke(this, EventArgs.Empty);
@@ -147,7 +152,7 @@ public sealed class MapFlightPlanSource : IMapFlightPlanSource, IEfbMapSink
     {
         lock (_gate)
         {
-            if (!_flightPlan.IsAvailable && _flightPlan.PointCount == 0)
+            if (!_flightPlan.IsAvailable && _flightPlan.PointCount == 0 && _flightPlan.OrderedPoints.IsDefaultOrEmpty)
             {
                 return;
             }
@@ -180,7 +185,7 @@ public sealed class MapFlightPlanSource : IMapFlightPlanSource, IEfbMapSink
         lock (_gate)
         {
             if (!_flightPlan.IsAvailable
-                && _flightPlan.PointCount == 0
+                && _flightPlan.PointCount == 0 && _flightPlan.OrderedPoints.IsDefaultOrEmpty
                 && !_waypoints.IsAvailable
                 && _waypoints.Waypoints.Length == 0)
             {

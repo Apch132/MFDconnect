@@ -115,7 +115,9 @@ public sealed record AircraftRadioSystems(
     TelemetryValue<double> Nav2StandbyMhz = default,
     TelemetryValue<bool> TransponderIdent = default,
     TelemetryValue<bool> NavHasDme = default,
-    TelemetryValue<int> NavToFrom = default);
+    TelemetryValue<int> NavToFrom = default,
+    TelemetryValue<double> GpsCdiNeedle = default,
+    TelemetryValue<double> GpsNextLatitude = default, TelemetryValue<double> GpsNextLongitude = default);
 
 public sealed record AircraftLightingSystems(
     TelemetryValue<bool> Navigation,

@@ -33,6 +33,9 @@ public interface IMapFlightPlanSource
 public interface IEfbMapSink
 {
     void ReplaceRoute(IReadOnlyList<MapFlightPlanSegment> segments, IReadOnlyList<MapWaypointItem> points, string status);
+    void ReplaceRoute(IReadOnlyList<MapFlightPlanSegment> segments, IReadOnlyList<MapWaypointItem> points,
+        string status, IReadOnlyList<MapFlightPlanPoint> ordered, double? cruiseAltitudeFeet) =>
+        ReplaceRoute(segments, points, status);
 }
 
 public interface IEfbStatus

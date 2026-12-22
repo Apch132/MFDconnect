@@ -116,7 +116,8 @@ public sealed class MfdLayoutProjector : IMfdLayoutProjector
             DisplayName: $"Projected from layout {layout.Id.Value}",
             CreatedAtUtc: now,
             UpdatedAtUtc: now,
-            Metadata: new Dictionary<string, string>(StringComparer.Ordinal)
+            Metadata: new Dictionary<string, string>(layout.EffectiveMetadata
+                .Where(x => x.Key.StartsWith("civil.", StringComparison.Ordinal)), StringComparer.Ordinal)
             {
                 [RadarProfiles.Marker] = "1",
                 ["projectedFrom"] = "MfdLayoutDefinition",

@@ -26,6 +26,33 @@ public sealed class OsbEditorTests : IDisposable
         return services.BuildServiceProvider();
     }
 
+    [Fact]
+    public async Task Civil_assignments_survive_restart_and_military_restore()
+    {
+        using (var app = Start())
+        {
+            var editor = app.GetRequiredService<OsbEditor>();
+            editor.SelectTheme(true);
+            Assert.True(editor.Menus()[42].Reserved && editor.Menus()[34].Reserved);
+            Assert.True(await editor.AssignAsync(19, "civil.map"), editor.Status);
+            editor.GoTo(0);
+            Assert.Empty(editor.Menus()[1].Label);
+            editor.SelectTheme(false);
+            Assert.True(await editor.RestoreAsync(), editor.Status);
+        }
+        using var restart = Start();
+        var e = restart.GetRequiredService<OsbEditor>();
+        e.SelectTheme(true);
+        Assert.Equal("MAP", e.Menus()[19].Label);
+        Assert.True(await e.AssignAsync(19, null));
+        Assert.True(await e.ReloadAsync());
+        Assert.Empty(e.Menus()[19].Label);
+        Assert.True(await e.RestoreAsync());
+        Assert.Equal("MAP", e.Menus()[1].Label);
+        e.SelectTheme(false);
+        Assert.Equal("MAP", e.Menus()[7].Label);
+    }
+
     public void Dispose() => _dir.Delete(true);
 
     [Fact]

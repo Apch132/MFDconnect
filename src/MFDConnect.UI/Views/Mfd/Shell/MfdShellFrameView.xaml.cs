@@ -121,6 +121,16 @@ public sealed partial class MfdShellFrameView : UserControl
         BottomOsbStrip.ApplySlots(slots);
     }
 
+    internal void ApplyCivilOsbSurface(BuilderRuntimeOsbSurface surface,
+        Func<BuilderRuntimeOsbView,(bool Available,bool Selected)> stateFor)
+    {
+        var slots=surface.Slots;
+        TopOsbStrip.ApplyCivilSlots(slots,stateFor);
+        LeftOsbStrip.ApplyCivilSlots(slots,stateFor);
+        RightOsbStrip.ApplyCivilSlots(slots,stateFor);
+        BottomOsbStrip.ApplyCivilSlots(slots,stateFor);
+    }
+
     /// <summary>Software contrast, dimming and symbol intensity; no page reload or HUD edits.</summary>
     public void ApplyDisplayState(MfdDisplayState state, MfdPageKey page)
     {

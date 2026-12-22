@@ -8,6 +8,8 @@ using MFDConnect.Shared.Presentation.Hud;
 
 namespace MFDConnect.UI.ViewModels.Mfd;
 
+public enum HudFlirMode { Off, WhiteHot, BlackHot }
+
 /// <summary>
 /// HUD — primary MFD page. Telemetry updates set interpolator targets;
 /// the view advances display cadence via CompositionTarget when the WinUI tree is live.
@@ -42,6 +44,15 @@ public partial class HudPageViewModel : ObservableObject, IMfdContextualActionPr
 
     public MfdPageKey Page => MfdPageKey.Hud;
 
+    public HudFlirMode Flir { get; private set; }
+    internal AircraftState? FlirState => _aircraft.Current;
+    internal string FlirLabel => Flir switch
+    {
+        HudFlirMode.WhiteHot => "WHOT",
+        HudFlirMode.BlackHot => "BHOT",
+        _ => "OFF"
+    };
+
     public string PageTitle { get; } = "HUD";
 
     /// <summary>Display interpolator — advanced by the view on CompositionTarget.Rendering.</summary>
@@ -61,6 +72,7 @@ public partial class HudPageViewModel : ObservableObject, IMfdContextualActionPr
 
     public IReadOnlyList<MfdContextualPageAction> GetActions() =>
     (MfdContextualPageAction[])[
+        new MfdContextualPageAction(HudActionIds.Flir, "FLIR", BuilderOsbEdge.Bottom, 5, StateLabel: FlirLabel),
         new MfdContextualPageAction(
             HudActionIds.Declutter, "DECLUTTER", BuilderOsbEdge.Left, 1, IsImplemented: false),
         new MfdContextualPageAction(
@@ -74,6 +86,18 @@ public partial class HudPageViewModel : ObservableObject, IMfdContextualActionPr
     public bool TryInvoke(string actionId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actionId);
+
+        if (actionId == HudActionIds.Flir)
+        {
+            Flir = Flir switch
+            {
+                HudFlirMode.Off => HudFlirMode.WhiteHot,
+                HudFlirMode.WhiteHot => HudFlirMode.BlackHot,
+                _ => HudFlirMode.Off
+            };
+            _navigation.ContextualActions.RefreshActiveActions();
+            return true;
+        }
 
         // Prepared stubs — owned no-ops until a later module implements them.
         return actionId is HudActionIds.Declutter

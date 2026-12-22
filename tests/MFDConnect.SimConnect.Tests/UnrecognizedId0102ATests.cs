@@ -10,7 +10,7 @@ public sealed class UnrecognizedId0102ATests
     [Fact]
     public void ProductInfo_Is_0_10_2_1()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

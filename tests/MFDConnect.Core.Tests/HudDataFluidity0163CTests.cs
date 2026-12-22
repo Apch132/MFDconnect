@@ -8,7 +8,7 @@ public sealed class HudDataFluidity0163CTests
     [Fact]
     public void ProductInfo_Is_0_16_3_3()
     {
-        Assert.Equal("1.0.0", MFDConnect.Shared.ProductInfo.Version);
+        Assert.Equal("2.0.0", MFDConnect.Shared.ProductInfo.Version);
     }
 
     [Fact]
@@ -79,4 +79,79 @@ public sealed class HudDataFluidity0163CTests
 
         Assert.False(interp.Displayed.HasPosition);
     }
+
+    [Theory]
+    [InlineData(179, -179, 180)]
+    [InlineData(-179, 179, -180)]
+    [InlineData(180, -180, 180)]
+    [InlineData(-180, 180, -180)]
+    [InlineData(179.9, -179.9, 180)]
+    [InlineData(-2, 4, 1)]
+    [InlineData(10, 30, 20)]
+    [InlineData(-30, -10, -20)]
+    public void Interpolator_BankTakesTheShortestPath(double start, double end, double midpoint)
+    {
+        var interp = new HudDisplayInterpolator();
+        interp.SetTarget(Attitude(start, -10));
+        interp.Tick(10);
+        interp.SetTarget(Attitude(end, 10));
+        interp.Tick(Math.Log(2) / HudDisplayInterpolator.DefaultSmoothHz);
+
+        Assert.True(interp.Displayed.HasAttitude);
+        Assert.InRange(interp.Displayed.BankDegrees, -180, 180);
+        Assert.Equal(0, Math.IEEERemainder(interp.Displayed.BankDegrees - midpoint, 360), 10);
+        Assert.Equal(0, interp.Displayed.PitchDegrees, 10);
+        interp.Tick(10);
+        Assert.Equal(0, Math.IEEERemainder(interp.Displayed.BankDegrees - end, 360), 10);
+    }
+
+    [Theory]
+    [InlineData(180, -180, false)]
+    [InlineData(-180, 180, false)]
+    [InlineData(179.99, -179.99, false)]
+    [InlineData(-179.99, 179.99, false)]
+    [InlineData(179.9, -179.9, true)]
+    public void Interpolator_OnlyReportsVisibleCircularBankChanges(double start, double end, bool changed)
+    {
+        var interp = new HudDisplayInterpolator();
+        interp.SetTarget(Attitude(start));
+        interp.Tick(10);
+        interp.SetTarget(Attitude(end));
+        Assert.Equal(changed, interp.Tick(10));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(6)]
+    public void Interpolator_HoldsInvertedAttitudeDuringRepeatedWrapAt60Hz(int framesPerSample)
+    {
+        const double dt = 1d / 60;
+        double[] samples = [179.8, -179.9, 179.7, -179.8, 179.9, -179.7];
+        var interp = new HudDisplayInterpolator();
+        interp.SetTarget(Attitude(samples[0]));
+        interp.Tick(1); // The aircraft is already inverted when the noisy samples start.
+        var previous = interp.Displayed.BankDegrees;
+        for (int frame = 0; frame < 360; frame++)
+        {
+            double target = samples[(frame / framesPerSample) % samples.Length];
+            interp.SetTarget(Attitude(target));
+            interp.Tick(dt);
+            var bank = interp.Displayed.BankDegrees;
+            Assert.True(interp.Displayed.HasAttitude);
+            Assert.InRange(Math.Abs(Math.IEEERemainder(bank - 180, 360)), 0, .31);
+            Assert.InRange(Math.Abs(Math.IEEERemainder(bank - previous, 360)), 0, .1);
+            // Each tick reduces the remaining circular error; a new target can arrive before settling.
+            var before = Math.Abs(Math.IEEERemainder(target - previous, 360));
+            var after = Math.Abs(Math.IEEERemainder(target - bank, 360));
+            Assert.Equal(before * Math.Exp(-HudDisplayInterpolator.DefaultSmoothHz * dt), after, 10);
+            previous = bank;
+        }
+
+        for (int frame = 0; frame < 60; frame++)
+            interp.Tick(dt);
+        Assert.InRange(Math.Abs(Math.IEEERemainder(interp.Displayed.BankDegrees - samples[^1], 360)), 0, .0001);
+    }
+
+    private static HudSymbologyModel Attitude(double bank, double pitch = 0) =>
+        HudSymbologyModel.Empty with { HasAttitude = true, BankDegrees = bank, PitchDegrees = pitch };
 }

@@ -31,7 +31,7 @@ public static class SimConnectServiceCollectionExtensions
                 sp.GetService<ISimVarAvailabilityTracker>(),
                 sp.GetService<SimVarIndexLimits>() ?? SimVarIndexLimits.Default)
             { Traffic = sp.GetService<IMapTrafficSource>() as IMapTrafficFeed,
-                Navaids = sp.GetService<IMapNavigationSource>() as IMapNavigationFeed });
+                Navaids = sp.GetService<IMapNavigationSource>() as IMapNavigationFeed, Airports = sp.GetService<ICivilAirportFeed>() });
         // Explicit factory — the options-only ctor would ignore ISimConnectSessionFactory
         // and leave the availability tracker unwired (ActiveGroups=0 / AVAILABLE=0).
         services.TryAddSingleton<SimConnectTelemetryProvider>(sp =>

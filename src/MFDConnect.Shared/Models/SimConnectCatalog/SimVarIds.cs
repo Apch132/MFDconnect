@@ -202,6 +202,8 @@ public static class SimVarIds
     public const string AutothrottleActive = "autopilot.autothrottle-active";
 
     // Navigation / radios
+    public const string GpsDrivesNav1 = "navigation.gps-drives-nav1";
+    public const string GpsCdiNeedle = "navigation.gps-cdi-needle";
     public const string GpsWpNextId = "navigation.gps-wp-next-id";
     public const string GpsWpNextLat = "navigation.gps-wp-next-lat";
     public const string GpsWpNextLon = "navigation.gps-wp-next-lon";

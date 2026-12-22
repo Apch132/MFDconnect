@@ -10,6 +10,8 @@
    <TextBlock Text="PRODUCT    /    IDENTIFICATION" CharacterSpacing="120" Foreground="#A1CEBF"/>
    <TextBlock Style="{StaticResource LauncherPageTitleStyle}" Text="{x:Bind ViewModel.ProductName}"/>
    <TextBlock Text="{x:Bind ViewModel.ProductVersion}" FontSize="26"/>
+   <Button x:Name="CheckUpdates" Content="Check for updates now" Click="CheckUpdates_Click" HorizontalAlignment="Left"/>
+   <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap"/>
    <TextBlock Text="{x:Bind ViewModel.FrameworkLabel}" TextWrapping="Wrap"/>
    <Border Height="1" Background="#405055"/>
    <TextBlock Text="Apch132    /    2026" FontWeight="SemiBold"/>

@@ -13,13 +13,14 @@
    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Grid Grid.Column="1" x:Name="Keys" Height="56" ColumnSpacing="6" Margin="12,0"/>
    <Grid x:Name="ClassicHeader" Grid.ColumnSpan="3" Visibility="Collapsed" Padding="20,12" Background="#171B22" BorderBrush="#37414E" BorderThickness="0,0,0,1" ColumnSpacing="12">
-    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Spacing="4" VerticalAlignment="Center">
      <TextBlock Text="MFDConnect" FontFamily="Segoe UI Variable" FontSize="20" FontWeight="SemiBold" Foreground="#EEF2F8"/>
      <TextBlock Text="{x:Bind ViewModel.SessionStatusLabel, Mode=OneWay}" Foreground="#A7B3C4" TextTrimming="CharacterEllipsis" FontSize="12"/>
     </StackPanel>
-    <Button x:Name="ClassicStop" Grid.Column="1" Content="Stop" Click="ClassicStop_Click" MinWidth="76" VerticalAlignment="Center" IsEnabled="False"/>
-    <Button x:Name="ClassicStart" Grid.Column="2" Content="Start" Click="ClassicStart_Click" MinWidth="76" VerticalAlignment="Center" Background="#85B2FF" Foreground="#17263D" IsEnabled="False"/>
+    <ContentControl x:Name="ClassicLampHost" Grid.Column="1" VerticalAlignment="Center"/>
+    <Button x:Name="ClassicStop" Grid.Column="2" Content="Stop" Click="ClassicStop_Click" MinWidth="76" VerticalAlignment="Center" IsEnabled="False"/>
+    <Button x:Name="ClassicStart" Grid.Column="3" Content="Start" Click="ClassicStart_Click" MinWidth="76" VerticalAlignment="Center" Background="#85B2FF" Foreground="#17263D" IsEnabled="False"/>
    </Grid>
    <Grid x:Name="LeftBank" Grid.Row="1"/>
    <Grid x:Name="RightBank" Grid.Row="1" Grid.Column="2"/>
@@ -34,11 +35,12 @@
       </StackPanel>
      </ScrollViewer>
      <Grid Grid.Column="1" x:Name="Ribbon" Padding="14,8" ColumnSpacing="12" BorderBrush="#364742" BorderThickness="0,0,0,1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock x:Name="PageIndex" FontSize="12" FontFamily="Consolas" VerticalAlignment="Center"/>
       <TextBlock x:Name="PageLabel" Grid.Column="1" CharacterSpacing="95" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
       <TextBlock x:Name="LiveLabel" Grid.Column="2" Text="{x:Bind ViewModel.SessionStatusLabel, Mode=OneWay}" FontSize="13" Foreground="#D6E4DE"/>
       <TextBlock x:Name="PreviewLabel" Grid.Column="2" Text="PREVIEW" FontSize="13" Visibility="Collapsed"/>
+      <ContentControl x:Name="KneeboardLampHost" Grid.Column="3" VerticalAlignment="Center" Margin="0,0,4,0"/>
      </Grid>
      <Frame Grid.Column="1" Grid.Row="1" x:Name="WorkspaceFrame"/>
      <Grid Grid.Column="1" Grid.RowSpan="2" x:Name="Reflection" IsHitTestVisible="False">
@@ -49,12 +51,13 @@
     </Grid>
    </Border>
    <Grid Grid.Row="2" Grid.Column="1" x:Name="Footer" Height="98" ColumnSpacing="10">
-    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <ContentControl x:Name="MfdLampHost" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"/>
     <StackPanel x:Name="Brand" VerticalAlignment="Center" Margin="8,0">
      <TextBlock Text="MFDConnect" FontSize="18" FontWeight="Bold" Foreground="#ECECE2"/>
      <TextBlock x:Name="Edition" FontSize="11" FontFamily="Consolas" CharacterSpacing="120"/>
     </StackPanel>
-    <StackPanel Grid.Column="1" VerticalAlignment="Center" x:Name="Sensors" Orientation="Horizontal" Spacing="18" Margin="6,0">
+    <StackPanel Grid.Column="2" VerticalAlignment="Center" x:Name="Sensors" Orientation="Horizontal" Spacing="18" Margin="6,0">
      <StackPanel Spacing="4">
       <Border Width="18" Height="18" Background="#090C0D" BorderBrush="#727B7C" BorderThickness="1" Padding="3" CornerRadius="9">
        <Grid><Ellipse x:Name="Sim"/><Ellipse Width="4" Height="3" Margin="1" Fill="#98FFFFFF" VerticalAlignment="Top" HorizontalAlignment="Left"/></Grid>
@@ -105,6 +108,9 @@
     </Grid>
     <Button x:Name="Guard" Width="58" Height="60" Margin="0,29,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" Template="{StaticResource Bare}" Click="Guard_Click" AutomationProperties.Name="Session switch cover"/>
    </Grid>
+  </Grid>
+  <Grid x:Name="UpdateOverlay" Visibility="Collapsed" Background="#99000000">
+   <ContentControl x:Name="UpdatePanelHost" HorizontalAlignment="Center" VerticalAlignment="Center"/>
   </Grid>
   <StackPanel IsHitTestVisible="False" Margin="16,6,16,0" VerticalAlignment="Top" HorizontalAlignment="Center" Background="#FA231E18" MaxWidth="440">
    <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="#FAC179" FontSize="13"/>

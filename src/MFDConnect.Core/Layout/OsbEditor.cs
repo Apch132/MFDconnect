@@ -37,6 +37,19 @@ public sealed class OsbEditor
         _path = [new(builder.RootPageId, null, "HOME")];
     }
 
+    public bool Civil { get; private set; }
+
+    public void SelectTheme(bool civil)
+    {
+        if (IsBusy || Civil == civil) return;
+        Civil = civil;
+        _path.Clear();
+        _path.Add(new(civil ? MfdOsbRoutes.CivilId(MfdPageKey.Home) : _builder.RootPageId,null,civil ? "PFD" : "HOME"));
+        Changed?.Invoke();
+    }
+
+    private MfdPageKey Key => Enum.Parse<MfdPageKey>(Location.Page[MfdOsbRoutes.CivilPrefix.Length..]);
+
     public void GoTo(int level)
     {
         if (IsBusy || level < 0 || level >= _path.Count) return;
@@ -46,7 +59,7 @@ public sealed class OsbEditor
 
     private IReadOnlyList<OsbChoice> Options()
     {
-        if (_path.Count == 1)
+        if (!Civil && _path.Count == 1)
         {
             return _pages.Catalog.EffectivePages.Where(p => p.IsEnabled && p.IsAssignableAsMainPage
                 && p.RuntimePageKey is { } key && _builder.TryGetPageByRuntimeKey(key, out var owner)
@@ -59,9 +72,18 @@ public sealed class OsbEditor
         }
 
         var choices = new List<OsbChoice>();
-        foreach (var f in _pages.GetFunctionsForPage(Location.Page, Location.Scope).Where(f => f.IsEnabled))
+        var page = Location.Page;
+        if (Civil)
         {
-            if (Location.Page == "page.map")
+            foreach (var c in MfdOsbRoutes.CivilChoices(Key))
+                choices.Add(new(c.Function,c.Label,c.Target is { } target ?
+                    new(MfdOsbRoutes.CivilId(target),MfdOsbRoutes.Scope(target,null,null),c.Label) : null));
+            if (Key == MfdPageKey.Home || !_builder.TryGetPageByRuntimeKey(Key,out var owner)) return choices;
+            page = owner.PageId;
+        }
+        foreach (var f in _pages.GetFunctionsForPage(page, Location.Scope).Where(f => f.IsEnabled))
+        {
+            if (page == "page.map")
             {
                 var child = MapOsbMenus.Destination(f.FunctionId[4..]);
                 choices.Add(new(f.FunctionId, f.DisplayName, child is null ? null :
@@ -78,8 +100,10 @@ public sealed class OsbEditor
     {
         var layout = _layout.Current;
         var here = Location;
-        var map = here.Page == "page.map";
-        if (!_builder.TryGetOsbSurface(here.Page, map ? null : here.Scope, out var surface))
+        var map = Civil ? Key == MfdPageKey.Map : here.Page == "page.map";
+        BuilderRuntimeOsbSurface surface;
+        if (Civil) surface = MfdOsbRoutes.CivilSurface(_builder,Key,here.Scope);
+        else if (!_builder.TryGetOsbSurface(here.Page, map ? null : here.Scope, out surface))
             throw new InvalidOperationException($"Missing Builder page {here.Page}");
         if (map)
             surface = MfdOsbRoutes.OverlayContextualLabels(surface, MapOsbMenus.Create(here.Scope!, 0));
@@ -92,7 +116,8 @@ public sealed class OsbEditor
         foreach (var button in MfdBezelGeometry.Buttons)
         {
             var id = CarrierAceHidLayout.ToPhysicalInputId(button.Hid);
-            var slot = surface.RuntimePageKey == MfdPageKey.Hud ? null : preview.Slots.FirstOrDefault(s => s.Edge == button.Edge && s.Index == button.Index);
+            var slot = preview.Slots.FirstOrDefault(s => s.Edge == button.Edge && s.Index == button.Index &&
+                (surface.RuntimePageKey != MfdPageKey.Hud || s.FunctionId == MfdNavigationFunctionIds.HudFlir));
             var reserved = layout.NavigationSlots.Any(n => n.IsEnabled && n.PhysicalInputId.Equals(id))
                 || slot?.PageActionId == MapActionIds.ContextBack;
             var function = map && slot?.PageActionId is { } logical ? "mfd." + logical : slot?.FunctionId;
@@ -121,6 +146,16 @@ public sealed class OsbEditor
             return Task.FromResult(false);
         var id = CarrierAceHidLayout.ToPhysicalInputId(hid);
         var here = Location;
+        if (Civil && _layout is MfdLayoutService service)
+        {
+            var metadata = new Dictionary<string,string>(_layout.Current.EffectiveMetadata);
+            foreach (var other in Menus().Values)
+                if (function != null && !other.Reserved && other.Current?.Function == function)
+                    metadata[MfdOsbRoutes.Assignment(here.Page,here.Scope,other.Hid)] = MfdOsbRoutes.EmptyFunction;
+            metadata[MfdOsbRoutes.Assignment(here.Page,here.Scope,hid)] = function ?? MfdOsbRoutes.EmptyFunction;
+            return WriteAsync(() => service.SaveCivilAsync(metadata),choice?.Destination);
+        }
+        if (Civil) return Task.FromResult(false);
         return WriteAsync(() => _path.Count == 1
             ? choice is null
                 ? _layout.UnassignPhysicalInputAsync(id, MfdLayoutAssignmentKind.Page)
@@ -131,7 +166,11 @@ public sealed class OsbEditor
 
     public Task<bool> SaveAsync() => WriteAsync(() => _layout.ApplyAsync());
     public Task<bool> ReloadAsync() => WriteAsync(() => Task.FromResult(_layout.Reload()), home: true);
-    public Task<bool> RestoreAsync() => WriteAsync(() => _layout.ResetToDefaultAsync(), home: true);
+    public Task<bool> RestoreAsync() => Civil
+        ? WriteAsync(() => ((MfdLayoutService)_layout).SaveCivilAsync(_layout.Current.EffectiveMetadata
+            .Where(x => !x.Key.StartsWith(MfdOsbRoutes.CivilPrefix,StringComparison.Ordinal))
+            .ToDictionary(x => x.Key,x => x.Value)),home:true)
+        : WriteAsync(() => _layout.ResetToDefaultAsync(), home:true);
 
     private async Task<bool> WriteAsync(Func<Task<MfdLayoutResult>> operation,
         EditorLocation? destination = null, bool home = false)

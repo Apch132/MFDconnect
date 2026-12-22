@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$FplBundle,
     [Parameter(Mandatory,ParameterSetName='Template')][string]$ChecklistPackage,
     [Parameter(Mandatory,ParameterSetName='VerifiedTest')][string]$CombinedPackage,
+    [Parameter(Mandatory,ParameterSetName='UpgradeFpl')][string]$PreviousCombinedBundle,
     [string]$Output="$PSScriptRoot\..\..\artifacts\EfbBridge"
 )
 $ErrorActionPreference='Stop'
@@ -59,6 +60,23 @@ try {
         if ((Get-FileHash -LiteralPath (Join-Path $dest $module)).Hash -cne (Get-FileHash -LiteralPath $wasm).Hash) {throw 'Test WASM does not match the ABI source bundle'}
         $manifest=Read-Json (Join-Path $dest 'manifest.json')
         if ([version]$manifest.package_version -lt [version]$fm.package_version) {throw 'Test package is older than FPL source'}
+    } elseif ($PSCmdlet.ParameterSetName -eq 'UpgradeFpl') {
+        # The previous trusted, complete bundle must pass the same hash, ABI, layout
+        # and WASM checks before retaining its exact CHK assets.
+        $previous=(Resolve-Path -LiteralPath $PreviousCombinedBundle).Path
+        & "$PSScriptRoot\Test-Package.ps1" -Bundle $previous -RequireCombined
+        $old=Join-Path $previous $id
+        $manifest=Read-Json (Join-Path $old 'manifest.json')
+        if ([version]$manifest.package_version -lt [version]$fm.package_version) {$manifest.package_version=$fm.package_version}
+        if ([version]$manifest.minimum_game_version -lt [version]$fm.minimum_game_version) {$manifest.minimum_game_version=$fm.minimum_game_version}
+        Copy-Exact $wasm (Join-Path $dest $module)
+        foreach ($name in $assets | Where-Object {$_ -cne $module}) {Copy-Exact (Join-Path $old $name) (Join-Path $dest $name)}
+        Write-Json (Join-Path $dest 'manifest.json') $manifest
+        $entries=@(foreach ($name in $assets) {
+            $item=Get-Item -LiteralPath (Join-Path $dest $name)
+            [ordered]@{path=$name;size=$item.Length;date=$item.LastWriteTimeUtc.ToFileTimeUtc()}
+        })
+        Write-Json (Join-Path $dest 'layout.json') @{content=$entries}
     } else {
         $chk=(Resolve-Path -LiteralPath $ChecklistPackage).Path
         foreach ($name in 'manifest.json','layout.json') {Assert-Safe (Join-Path $chk $name)}

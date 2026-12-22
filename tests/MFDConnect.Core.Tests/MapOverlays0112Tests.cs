@@ -15,7 +15,7 @@ public sealed class MapOverlays0112Tests
     [Fact]
     public void ProductInfo_Is_0_11_2()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

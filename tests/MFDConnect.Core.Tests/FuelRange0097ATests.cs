@@ -18,7 +18,7 @@ public sealed class FuelRange0097ATests
     [Fact]
     public void ProductInfo_Remains_0_9_7()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

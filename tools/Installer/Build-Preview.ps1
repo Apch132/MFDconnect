@@ -17,7 +17,7 @@ if (!$MakeNsis) {
 }
 if (!$MakeNsis -or !(Test-Path -LiteralPath $MakeNsis -PathType Leaf)) { throw 'Install NSIS 3 (winget install --id NSIS.NSIS -e) or supply -MakeNsis <path>.' }
 $MakeNsis = (Resolve-Path -LiteralPath $MakeNsis).Path
-$version = '1.0.0'
+$version = '2.0.0'
 # Windows installer metadata and the existing installation manifest require four components.
 $windowsVersion = "$version.0"
 $includeEfb = [bool]$EfbBundle
@@ -51,7 +51,7 @@ if ($launchers.Count -ne 1) { throw "Expected one fresh Launcher executable, fou
 $source = $launchers[0].DirectoryName
 if (@(Get-ChildItem -LiteralPath $source -Recurse -Force | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count) { throw 'Reparse point found in build output.' }
 Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $stage -Recurse -Force
-foreach ($required in @('MFDConnect.Launcher.exe','Assets/AppIcon.ico','coreclr.dll','hostfxr.dll','hostpolicy.dll','Microsoft.UI.Xaml.dll','MFDConnect.Launcher.pri','MFDConnect.UI.pri','Assets/Map/map.html','Assets/Map/map.js')) {
+foreach ($required in @('MFDConnect.Launcher.exe','Update-Supervisor.ps1','Update-SupervisorLib.ps1','Prerequisites.ps1','Assets/AppIcon.ico','coreclr.dll','hostfxr.dll','hostpolicy.dll','Microsoft.UI.Xaml.dll','MFDConnect.Launcher.pri','MFDConnect.UI.pri','Assets/Map/map.html','Assets/Map/map.js')) {
     if (!(Test-Path -LiteralPath (Join-Path $stage $required) -PathType Leaf)) { throw "Missing standalone build file: $required" }
 }
 # Reject an accidentally staged EFB; remove only known optional local artwork and symbols from this fresh staging tree.

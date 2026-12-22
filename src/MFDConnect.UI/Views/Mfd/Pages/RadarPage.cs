@@ -66,6 +66,9 @@ public sealed partial class RadarPage : Page, IMfdContextualActionProvider
     }
 
     MfdPageKey IMfdContextualActionProvider.Page => MfdPageKey.Radar;
+    internal bool IsSoftkeySelected(string? id) =>
+        id==MfdNavigationFunctionIds.RadarWeather && _controls.Mode==RadarMode.Weather ||
+        id==MfdNavigationFunctionIds.RadarTerrain && _controls.Mode==RadarMode.Terrain;
     public IReadOnlyList<MfdContextualPageAction> GetActions() => _controls.Actions();
     public bool TryInvoke(string actionId)
     {

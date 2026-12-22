@@ -16,7 +16,7 @@ public sealed class LayoutBuilderVisual0153Tests
     [Fact]
     public void ProductInfo_Is_Current_015_Line()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]
@@ -84,7 +84,12 @@ public sealed class LayoutBuilderVisual0153Tests
         Assert.Contains("MfdOsbLabelPresentation.Create(_edge)", File.ReadAllText(runtime), StringComparison.Ordinal);
         Assert.Contains("size.Height", code, StringComparison.Ordinal);
         Assert.DoesNotContain("ActiveProfileLabel", File.ReadAllText(path), StringComparison.Ordinal);
-        Assert.DoesNotContain("Drag", code, StringComparison.Ordinal);
+        // 015.3 forbade drag. V2 Layout / Key Bindings moves an assignment by drag,
+        // still bounded to the current editor location and non-reserved keys.
+        Assert.Contains("target.CanDrag = target.AllowDrop = true;", code, StringComparison.Ordinal);
+        Assert.Contains("ReferenceEquals(editor.Location, drag.Location)", code, StringComparison.Ordinal);
+        Assert.Contains("to.Reserved", code, StringComparison.Ordinal);
+        Assert.Contains("await _model!.Editor.AssignAsync(b.Hid, drag.Function);", code, StringComparison.Ordinal);
     }
 
     [Fact]

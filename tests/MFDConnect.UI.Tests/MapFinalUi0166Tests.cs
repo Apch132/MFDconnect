@@ -20,7 +20,7 @@ public sealed class MapFinalUi0166Tests
     [Fact]
     public void ProductInfo_Is_0_16_6_0()
     {
-        Assert.Equal("1.0.0", ProductInfo.Version);
+        Assert.Equal("2.0.0", ProductInfo.Version);
     }
 
     [Fact]

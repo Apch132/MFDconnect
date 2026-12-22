@@ -73,9 +73,9 @@ public static class CarrierAceHidLayout
         BrtPress => "Écran On / Off",
         BrtCcw => "Luminosité -",
         BrtCw => "Luminosité +",
-        SideHigh => "Switch haut",
-        SideCenter => "Switch centre",
-        SideLow => "Switch bas",
+        SideHigh => "Switch bas · CIV",
+        SideCenter => "Switch centre · N/A",
+        SideLow => "Switch haut · MIL",
         _ => $"HID {hidIndex}",
     };
 

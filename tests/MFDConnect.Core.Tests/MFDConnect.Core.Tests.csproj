@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\MFDConnect.Core\MFDConnect.Core.csproj" />
     <ProjectReference Include="..\..\src\MFDConnect.Persistence\MFDConnect.Persistence.csproj" />
     <ProjectReference Include="..\..\src\MFDConnect.Shared\MFDConnect.Shared.csproj" />
+    <ProjectReference Include="..\..\src\MFDConnect.Integrations\MFDConnect.Integrations.csproj" />
   </ItemGroup>
 
 </Project>

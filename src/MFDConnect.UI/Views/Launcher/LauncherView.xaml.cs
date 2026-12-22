@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using MFDConnect.Shared.Contracts;
 using MFDConnect.Shared.Models.Session;
 using MFDConnect.Shared.Models.Telemetry;
+using MFDConnect.Shared.Updates;
 using MFDConnect.UI.ViewModels.Launcher;
 using Request = MFDConnect.UI.Views.Launcher.SessionInterlock.Action;
 
@@ -19,6 +20,11 @@ public sealed partial class LauncherView : UserControl
     private readonly bool? _preview;
     private readonly bool _previewClassic;
     private Pages.HomePage? _home;
+    private readonly ISoftwareUpdateService? _updates;
+    private readonly BitUpdateLamp _classicLamp = new();
+    private readonly BitUpdateLamp _mfdLamp = new();
+    private readonly BitUpdateLamp _kneeboardLamp = new();
+    private UpdatePanelView? _panel;
     private bool Tablet => _preview ?? Preferences.Kneeboard;
     private bool Classic => _preview.HasValue ? _previewClassic : Preferences.Classic;
     private ControlTemplate KeyTemplate => (ControlTemplate)Resources["Bare"];
@@ -28,6 +34,7 @@ public sealed partial class LauncherView : UserControl
     {
         ViewModel = owner.ViewModel;
         Preferences = owner.Preferences;
+        _updates = owner._updates;
         _preview = tablet;
         _previewClassic = classic;
         Width = 1280;
@@ -38,31 +45,39 @@ public sealed partial class LauncherView : UserControl
         LiveLabel.Visibility = Visibility.Collapsed;
         PreviewLabel.Visibility = Visibility.Visible;
         Power.IsTabStop = Guard.IsTabStop = ClassicStart.IsTabStop = ClassicStop.IsTabStop = false;
+        MountLamps();
         Present();
         Sim.Fill = owner.Sim.Fill;
         Hid.Fill = owner.Hid.Fill;
+        SyncUpdateUi();
     }
     public LauncherViewModel ViewModel { get; }
     public LauncherPreferences Preferences { get; }
 
-    public LauncherView(LauncherViewModel viewModel, ILauncherNavigationService navigation, LauncherPreferences preferences)
+    public LauncherView(LauncherViewModel viewModel, ILauncherNavigationService navigation, LauncherPreferences preferences, ISoftwareUpdateService? updates = null)
     {
         ViewModel = viewModel;
         Preferences = preferences;
+        _updates = updates;
         InitializeComponent();
+        MountLamps();
 
         Loaded += (_, _) =>
         {
             if (!_attached) { navigation.AttachWorkspace(WorkspaceFrame); _attached = true; }
             ViewModel.PropertyChanged += Changed;
             Preferences.PropertyChanged += Changed;
+            if (_updates != null) _updates.Changed += UpdateChanged;
             Present();
+            SyncUpdateUi();
             Dispatch(_switch.Synchronize(ViewModel.CanStop));
+            if (_updates != null) _ = _updates.StartAsync();
         };
         Unloaded += (_, _) =>
         {
             ViewModel.PropertyChanged -= Changed;
             Preferences.PropertyChanged -= Changed;
+            if (_updates != null) _updates.Changed -= UpdateChanged;
         };
         SizeChanged += (_, _) =>
         {
@@ -132,6 +147,10 @@ public sealed partial class LauncherView : UserControl
         Brand.Visibility = _compact ? Visibility.Collapsed : Visibility.Visible;
         Brand.Margin = tablet ? new Thickness(36, 0, 0, 0) : new Thickness(8, 0, 8, 0);
         Sensors.Spacing = _compact ? 5 : 16;
+        ClassicLampHost.Visibility = classic ? Visibility.Visible : Visibility.Collapsed;
+        KneeboardLampHost.Visibility = tablet && !classic ? Visibility.Visible : Visibility.Collapsed;
+        MfdLampHost.Visibility = !classic && !tablet ? Visibility.Visible : Visibility.Collapsed;
+        SyncUpdateUi();
         Keys.Children.Clear();
         Tabs.Children.Clear();
         Keys.ColumnDefinitions.Clear();
@@ -370,5 +389,42 @@ public sealed partial class LauncherView : UserControl
             ViewModel.ReadyInstanceCount < ViewModel.RuntimeInstanceCount ? 0xffbc53u : 0x66eea2u);
         ToolTipService.SetToolTip(Sim, ViewModel.ConnectionStatusLabel);
         ToolTipService.SetToolTip(Hid, ViewModel.HardwareStatusLabel);
+    }
+
+    private void MountLamps()
+    {
+        ClassicLampHost.Content = _classicLamp;
+        MfdLampHost.Content = _mfdLamp;
+        KneeboardLampHost.Content = _kneeboardLamp;
+        _classicLamp.Activated += (_, _) => OpenUpdatePanel();
+        _mfdLamp.Activated += (_, _) => OpenUpdatePanel();
+        _kneeboardLamp.Activated += (_, _) => OpenUpdatePanel();
+    }
+
+    private void UpdateChanged(object? sender, EventArgs e) =>
+        DispatcherQueue.TryEnqueue(SyncUpdateUi);
+
+    private void OpenUpdatePanel()
+    {
+        if (_preview != null || _updates == null) return;
+        _updates.OpenPanel();
+    }
+
+    private void SyncUpdateUi()
+    {
+        var state = _updates?.Snapshot.Lamp ?? UpdateLampState.Unknown;
+        _classicLamp.Apply(state);
+        _mfdLamp.Apply(state);
+        _kneeboardLamp.Apply(state);
+        if (_updates == null || _preview != null) return;
+        bool open = _updates.Snapshot.PanelOpen;
+        UpdateOverlay.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (!open) return;
+        if (_panel == null)
+        {
+            _panel = new UpdatePanelView(_updates);
+            UpdatePanelHost.Content = _panel;
+        }
+        _panel.Refresh();
     }
 }

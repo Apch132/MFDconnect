@@ -132,7 +132,9 @@ internal static class SimConnectRawFrameBuilder
             ElevatorTrimNormalized: Stamp(times, DoubleOrAbsent(sample.ElevatorTrimNormalized, at), SimVarIds.ElevatorTrimPosition),
             NextWaypointIdent: Stamp(times, StringOrAbsent(sample.NextWaypointIdent, at), SimVarIds.GpsWpNextId),
             DistanceToWaypointNauticalMiles: Stamp(times, DoubleOrAbsent(sample.DistanceToWaypointNauticalMiles, at), SimVarIds.GpsWpDistance),
-            GpsModeLabel: RawTelemetryValue<string>.Unsupported(),
+            GpsModeLabel: sample.Systems?.GpsDrivesNav1 is bool gps
+                ? Stamp(times, RawTelemetryValue<string>.Received(gps ? "GPS" : "NAV1", at), SimVarIds.GpsDrivesNav1)
+                : RawTelemetryValue<string>.Unsupported(),
             EnginePowerChannels: powerChannels,
             EngineThrottleChannels: throttleChannels,
             EngineCombustionChannels: combustionChannels,
@@ -352,6 +354,9 @@ internal static class SimConnectRawFrameBuilder
             Nav2StandbyMhz: Stamp(times, DoubleOrAbsent(s.Nav2StandbyMhz, at), SimVarIds.Nav2StandbyMhz),
             TransponderIdent: Stamp(times, BoolOrAbsent(s.TransponderIdent, at), SimVarIds.TransponderIdent),
             NavHasDme: Stamp(times, BoolOrAbsent(s.NavHasDme, at), SimVarIds.NavHasDme),
+            GpsCdiNeedle: Stamp(times, DoubleOrAbsent(s.GpsCdiNeedle, at), SimVarIds.GpsCdiNeedle),
+            GpsNextLatitude: Stamp(times, DoubleOrAbsent(s.GpsNextLatitude, at), SimVarIds.GpsWpNextLat),
+            GpsNextLongitude: Stamp(times, DoubleOrAbsent(s.GpsNextLongitude, at), SimVarIds.GpsWpNextLon),
             NavToFrom: Stamp(times, IntOrAbsent(s.NavToFrom, at), SimVarIds.NavToFrom),
             HydraulicPumpSwitch: Stamp(times, BoolOrAbsent(s.HydraulicPumpSwitch, at), SimVarIds.HydraulicPumpSwitch),
             GearWarning: Stamp(times, IntOrAbsent(s.GearWarning, at), SimVarIds.GearWarning),

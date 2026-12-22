@@ -12,5 +12,5 @@
     NavigationCacheMode="Enabled"
     mc:Ignorable="d">
 
-    <hud:HudSymbologyView Model="{x:Bind ViewModel.Symbology, Mode=OneWay}" />
+    <hud:HudSymbologyView x:Name="Instruments" Model="{x:Bind ViewModel.Symbology, Mode=OneWay}" />
 </Page>

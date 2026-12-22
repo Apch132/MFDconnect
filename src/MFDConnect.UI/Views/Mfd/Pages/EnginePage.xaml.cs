@@ -15,11 +15,14 @@ public sealed partial class EnginePage : Page
     private (int Count, bool Systems)? _menu;
     private int _generation;
     private bool _visible;
+    private readonly ICivilEndpoint? _civil;
+    private bool _civilLayout;
 
     public EnginePage(EnginePageViewModel viewModel, IMfdNavigationService? navigation = null)
     {
         ViewModel = viewModel;
         _actions = navigation?.ContextualActions;
+        _civil = navigation as ICivilEndpoint;
         InitializeComponent();
         _loop = new SystemsRenderLoop(this, OnFrame);
         Loaded += OnLoaded;
@@ -80,10 +83,12 @@ public sealed partial class EnginePage : Page
 
     private void SelectLayout(PropulsionFamily family)
     {
-        if (_activeLayout?.Family == family) return;
+        bool civil = _civil?.Civil == true;
+        if (_activeLayout?.Family == family && _civilLayout == civil) return;
+        _civilLayout = civil;
         // Aircraft change swaps the layout in place. Keep only the current family per D1.
         LayoutHost.Children.Clear();
-        _activeLayout = new EngineCanvas(family);
+        _activeLayout = new EngineCanvas(family, civil);
         LayoutHost.Children.Add(_activeLayout);
     }
 
@@ -93,3 +98,4 @@ public sealed partial class EnginePage : Page
             _activeLayout?.Advance(dtSeconds);
     }
 }
+
